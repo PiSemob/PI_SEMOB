@@ -125,11 +125,74 @@ class _FormularioConviteState extends ConsumerState<_FormularioConvite> {
   }
 }
 
-class _ListaDeUsuarios extends ConsumerWidget {
+enum _Filtro { todos, administradores, pendentes }
+
+class _ListaDeUsuarios extends ConsumerStatefulWidget {
   const _ListaDeUsuarios();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_ListaDeUsuarios> createState() => _ListaDeUsuariosState();
+}
+
+class _ListaDeUsuariosState extends ConsumerState<_ListaDeUsuarios> {
+  final TextEditingController _busca = TextEditingController();
+  _Filtro _filtro = _Filtro.todos;
+
+  @override
+  void dispose() {
+    _busca.dispose();
+    super.dispose();
+  }
+
+  bool _mostrar(UsuarioCadastrado u) {
+    final String termo = _busca.text.trim().toLowerCase();
+    final bool buscado = termo.isEmpty ||
+        u.nome.toLowerCase().contains(termo) ||
+        u.email.toLowerCase().contains(termo);
+    return buscado &&
+        switch (_filtro) {
+          _Filtro.todos => true,
+          _Filtro.administradores => u.admin,
+          _Filtro.pendentes => u.pendente,
+        };
+  }
+
+  Widget _filtros() {
+    return Wrap(
+      spacing: AppSpacing.md,
+      runSpacing: AppSpacing.sm,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: <Widget>[
+        SizedBox(
+          width: 320,
+          child: AppTextField(
+            label: 'Buscar',
+            hint: 'Nome ou e-mail',
+            controller: _busca,
+            icone: Icons.search,
+            onChanged: (_) => setState(() {}),
+          ),
+        ),
+        Wrap(
+          children: <Widget>[
+            for (final (_Filtro filtro, String texto) in <(_Filtro, String)>[
+              (_Filtro.todos, 'Todos'),
+              (_Filtro.administradores, 'Administradores'),
+              (_Filtro.pendentes, 'Convites pendentes'),
+            ])
+              TagFiltro(
+                texto: texto,
+                ativa: _filtro == filtro,
+                onTap: () => setState(() => _filtro = filtro),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final String? meuEmail = ref.watch(sessaoProvider)?.email;
     return ref.watch(usuariosProvider).when(
           loading: () => const Padding(
@@ -141,18 +204,31 @@ class _ListaDeUsuarios extends ConsumerWidget {
             mensagem: erro is ErroApi ? erro.mensagem : '$erro',
             onTentarDeNovo: () => ref.invalidate(usuariosProvider),
           ),
-          data: (List<UsuarioCadastrado> lista) => Secao(
-            titulo: 'Usuários (${lista.length})',
-            child: Column(
-              children: <Widget>[
-                for (int i = 0; i < lista.length; i++) ...<Widget>[
-                  if (i > 0) const Divider(height: AppSpacing.lg),
-                  _LinhaUsuario(
-                      usuario: lista[i], voce: lista[i].email == meuEmail),
+          data: (List<UsuarioCadastrado> lista) {
+            final List<UsuarioCadastrado> visiveis =
+                lista.where(_mostrar).toList();
+            return Secao(
+              titulo: 'Usuários (${lista.length})',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  _filtros(),
+                  const SizedBox(height: AppSpacing.md),
+                  if (visiveis.isEmpty)
+                    const EmptyState(
+                      icone: Icons.person_search_outlined,
+                      mensagem: 'Nenhum usuário encontrado com esse filtro.',
+                    ),
+                  for (int i = 0; i < visiveis.length; i++) ...<Widget>[
+                    if (i > 0) const Divider(height: AppSpacing.lg),
+                    _LinhaUsuario(
+                        usuario: visiveis[i],
+                        voce: visiveis[i].email == meuEmail),
+                  ],
                 ],
-              ],
-            ),
-          ),
+              ),
+            );
+          },
         );
   }
 }
@@ -270,7 +346,20 @@ class _LinhaUsuario extends ConsumerWidget {
                     ),
                     const PopupMenuItem<_Acao>(
                       value: _Acao.remover,
-                      child: Text('Remover acesso'),
+                      child: Row(
+                        children: <Widget>[
+                          Icon(Icons.person_remove_outlined,
+                              size: 18, color: AppColors.danger),
+                          SizedBox(width: AppSpacing.sm),
+                          Text(
+                            'Remover acesso',
+                            style: TextStyle(
+                              color: AppColors.danger,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
