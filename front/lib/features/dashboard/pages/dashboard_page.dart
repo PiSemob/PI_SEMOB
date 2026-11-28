@@ -42,6 +42,9 @@ class DashboardPage extends ConsumerWidget {
             dias.where((DiaOperacao d) => d.vendas != null).toList();
         final double vendas =
             somarDouble(comVendas.map((DiaOperacao d) => d.vendas));
+        final _Anterior? anterior = filtro.comparar
+            ? _Anterior(p.diasAntes(filtro.inicio, filtro.fim))
+            : null;
 
         return PaginaConteudo(
           barraSuperior: const FiltroPeriodoBar(),
@@ -53,7 +56,10 @@ class DashboardPage extends ConsumerWidget {
                   valor: comPassageiros.isEmpty ? '—' : fmtInteiro(passageiros),
                   detalhe: comPassageiros.isEmpty
                       ? 'Sem relatório de passageiros no período'
-                      : 'média de ${fmtInteiro(passageiros / comPassageiros.length)} por dia',
+                      : _comVariacao(
+                          'média de ${fmtInteiro(passageiros / comPassageiros.length)} por dia',
+                          passageiros / comPassageiros.length,
+                          anterior?.passageirosPorDia),
                   tendencia: <double>[
                     for (final DiaOperacao d in comPassageiros)
                       d.passageiros!.toDouble(),
@@ -65,7 +71,10 @@ class DashboardPage extends ConsumerWidget {
                   valor: fmtInteiro(realizadas),
                   detalhe: programadas == 0
                       ? null
-                      : '${fmtPercentual(realizadas / programadas)} das programadas',
+                      : _comVariacao(
+                          '${fmtPercentual(realizadas / programadas)} das programadas',
+                          dias.isEmpty ? 0 : realizadas / dias.length,
+                          anterior?.realizadasPorDia),
                   tendencia: <double>[
                     for (final DiaOperacao d in dias)
                       if (d.viagensRealizadas != null)
@@ -76,8 +85,10 @@ class DashboardPage extends ConsumerWidget {
                 Indicador(
                   titulo: 'Veículos em operação',
                   valor: fmtInteiro(veiculosPorDia),
-                  detalhe:
+                  detalhe: _comVariacao(
                       'média por dia · ${p.veiculosDistintos} veículos na base',
+                      veiculosPorDia,
+                      anterior?.veiculosPorDia),
                   tendencia: <double>[
                     for (final DiaOperacao d in comFrota) d.veiculos!.toDouble()
                   ],
@@ -86,7 +97,10 @@ class DashboardPage extends ConsumerWidget {
                 Indicador(
                   titulo: 'Créditos vendidos',
                   valor: comVendas.isEmpty ? '—' : fmtMoeda(vendas),
-                  detalhe: 'recargas nos cartões de transporte',
+                  detalhe: _comVariacao(
+                      'recargas nos cartões de transporte',
+                      comVendas.isEmpty ? 0 : vendas / comVendas.length,
+                      anterior?.vendasPorDia),
                   tendencia: <double>[
                     for (final DiaOperacao d in comVendas) d.vendas!
                   ],
@@ -134,6 +148,34 @@ class DashboardPage extends ConsumerWidget {
       },
     );
   }
+}
+
+class _Anterior {
+  _Anterior(List<DiaOperacao> dias)
+      : passageirosPorDia = _media(dias.map((DiaOperacao d) => d.passageiros)),
+        realizadasPorDia =
+            _media(dias.map((DiaOperacao d) => d.viagensRealizadas)),
+        veiculosPorDia = _media(dias.map((DiaOperacao d) => d.veiculos)),
+        vendasPorDia = _media(dias.map((DiaOperacao d) => d.vendas));
+
+  final double? passageirosPorDia;
+  final double? realizadasPorDia;
+  final double? veiculosPorDia;
+  final double? vendasPorDia;
+
+  static double? _media(Iterable<num?> valores) {
+    final List<num> presentes = valores.whereType<num>().toList();
+    if (presentes.isEmpty) return null;
+    return presentes.fold<double>(0, (double a, num v) => a + v) /
+        presentes.length;
+  }
+}
+
+String _comVariacao(String detalhe, num atual, double? anterior) {
+  if (anterior == null || anterior == 0) return detalhe;
+  final double variacao = (atual - anterior) / anterior;
+  final String sinal = variacao > 0 ? '+' : '';
+  return '$detalhe · $sinal${fmtPercentual(variacao)} na média diária vs. período anterior';
 }
 
 class _PassageirosPorDia extends StatelessWidget {
@@ -216,7 +258,7 @@ class _PrecisaDeAtencao extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           const AppSectionTitle('Precisa de atenção',
-              subtitulo: 'No período escolhido'),
+              subtitulo: 'Período escolhido e pendências da base'),
           _ItemAtencao(
             alerta: problemas.isNotEmpty,
             titulo: problemas.isEmpty
@@ -282,7 +324,7 @@ class _ItemAtencao extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return AreaClicavel(
       onTap: () => context.go(rota),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
