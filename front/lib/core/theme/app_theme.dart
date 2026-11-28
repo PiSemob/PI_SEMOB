@@ -27,10 +27,10 @@ class AppColors {
   static const Color primary = Color(0xFF1F5FA8);
   static const Color primaryHover = Color(0xFF184D8A);
   static const Color primarySoft = Color(0xFFE8F0FA);
-  static const Color secondary = Color(0xFF6B7F99);
+  static const Color secondary = Color(0xFF5B6E87);
 
   static const Color success = Color(0xFF2E7D5B);
-  static const Color warning = Color(0xFFB7791F);
+  static const Color warning = Color(0xFF946010);
   static const Color danger = Color(0xFFC0392B);
   static const Color teal = Color(0xFF2F7F86);
 
@@ -38,11 +38,11 @@ class AppColors {
   static const Color surface = Color(0xFFFFFFFF);
   static const Color surfaceMuted = Color(0xFFF2F6FB);
   static const Color border = Color(0xFFD9E2EC);
-  static const Color borderStrong = Color(0xFFBFCCDB);
+  static const Color borderStrong = Color(0xFF7A8BA1);
 
   static const Color textPrimary = ink;
   static const Color textSecondary = Color(0xFF52647C);
-  static const Color textMuted = Color(0xFF8595AA);
+  static const Color textMuted = Color(0xFF5C6D83);
 
   static const List<Color> chart = <Color>[
     primary,
@@ -121,7 +121,7 @@ class AppTextStyles {
   );
 
   static const TextStyle overline = TextStyle(
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: FontWeight.w600,
     letterSpacing: 0.5,
     color: AppColors.textSecondary,
@@ -147,6 +147,16 @@ class AppTheme {
     fontSize: 13.5,
     fontWeight: FontWeight.w600,
   );
+
+  static WidgetStateProperty<BorderSide?> _contornoDeFoco(
+    BorderSide? normal, {
+    Color cor = AppColors.primary,
+  }) =>
+      WidgetStateProperty.resolveWith<BorderSide?>(
+        (Set<WidgetState> estados) => estados.contains(WidgetState.focused)
+            ? BorderSide(color: cor, width: 2)
+            : normal,
+      );
 
   static OutlineInputBorder _borda(Color cor, [double largura = 1]) =>
       OutlineInputBorder(
@@ -189,7 +199,7 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.background,
       splashFactory: NoSplash.splashFactory,
       hoverColor: AppColors.primary.withValues(alpha: 0.04),
-      focusColor: AppColors.primary.withValues(alpha: 0.10),
+      focusColor: AppColors.primary.withValues(alpha: 0.16),
       highlightColor: AppColors.primary.withValues(alpha: 0.06),
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.surface,
@@ -230,6 +240,7 @@ class AppTheme {
           shape: _controle,
           textStyle: _textoBotao,
         ).copyWith(
+          side: _contornoDeFoco(null, cor: AppColors.ink),
           backgroundColor: WidgetStateProperty.resolveWith<Color?>(
             (Set<WidgetState> estados) {
               if (estados.contains(WidgetState.disabled)) {
@@ -249,9 +260,11 @@ class AppTheme {
           minimumSize: const Size.fromHeight(44),
           foregroundColor: AppColors.textPrimary,
           backgroundColor: AppColors.surface,
-          side: const BorderSide(color: AppColors.borderStrong),
           shape: _controle,
           textStyle: _textoBotao,
+        ).copyWith(
+          side:
+              _contornoDeFoco(const BorderSide(color: AppColors.borderStrong)),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -259,13 +272,13 @@ class AppTheme {
           foregroundColor: AppColors.primary,
           shape: _controle,
           textStyle: _textoBotao,
-        ),
+        ).copyWith(side: _contornoDeFoco(null)),
       ),
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(
           shape: _controle,
           hoverColor: AppColors.surfaceMuted,
-        ),
+        ).copyWith(side: _contornoDeFoco(null)),
       ),
       checkboxTheme: CheckboxThemeData(
         shape: _controle,

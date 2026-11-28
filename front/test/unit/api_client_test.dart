@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobi_ai/core/api/api_client.dart';
+import 'package:ferret/core/api/api_client.dart';
 
 class _ServidorFalso implements HttpClientAdapter {
   _ServidorFalso(this.responder);

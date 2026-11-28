@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mobi_ai/shared/widgets/app_shell.dart';
+import 'package:ferret/shared/widgets/app_shell.dart';
 
 void main() {
   testWidgets('Teste de Responsividade da Sidebar (Regressão)',

@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:mobi_ai/core/router/app_router.dart';
-import 'package:mobi_ai/shared/painel.dart';
+import 'package:ferret/core/router/app_router.dart';
+import 'package:ferret/shared/painel.dart';
 
 import '../apoio/painel_teste.dart';
 

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobi_ai/core/api/api_client.dart';
-import 'package:mobi_ai/features/assistente/pages/assistente_page.dart';
-import 'package:mobi_ai/shared/painel.dart';
+import 'package:ferret/core/api/api_client.dart';
+import 'package:ferret/features/assistente/pages/assistente_page.dart';
+import 'package:ferret/shared/painel.dart';
 
 import '../apoio/api_falsa.dart';
 import '../apoio/painel_teste.dart';
@@ -105,6 +105,44 @@ void main() {
 
     expect(find.text('A linha 03 foi a que mais fez viagens: 5.848.'),
         findsNothing);
-    expect(find.text('Ferret Jr'), findsOneWidget); // volta para as sugestões
+    expect(find.textContaining('Pergunte sobre demanda'), findsOneWidget);
+  });
+
+  testWidgets('Apagar conversa pede confirmação', (WidgetTester tester) async {
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Olá');
+    await tester.tap(find.byIcon(Icons.send));
+    await tester.pumpAndSettle();
+
+    final Finder apagar = find.descendant(
+      of: find.widgetWithText(ListTile, 'Olá'),
+      matching: find.byTooltip('Apagar conversa'),
+    );
+    await tester.tap(apagar);
+    await tester.pumpAndSettle();
+    expect(find.text('Apagar conversa?'), findsOneWidget);
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    expect(api.pedidos.where((String p) => p.startsWith('apagar:')), isEmpty);
+
+    await tester.tap(apagar);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Apagar'));
+    await tester.pumpAndSettle();
+    expect(api.pedidos, contains('apagar:c1'));
+  });
+
+  testWidgets('Atalho do cabeçalho preenche a pergunta sem enviar',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Anomalias'));
+    await tester.pumpAndSettle();
+
+    expect(
+        find.text('Teve algum dia atípico na última semana?'), findsOneWidget);
+    expect(api.pedidos.where((String p) => p.startsWith('chat:')), isEmpty);
   });
 }

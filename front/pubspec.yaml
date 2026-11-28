@@ -1,9 +1,9 @@
-name: mobi_ai
+name: ferret
 description: >-
-  MOBI.AI - Plataforma com Inteligencia Artificial
-  para gestao do transporte publico municipal (SEMOB).
+  Ferret - inteligência de mobilidade para a gestão
+  do transporte público municipal (SEMOB-SCS).
 publish_to: "none"
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   sdk: ">=3.6.0 <4.0.0"

@@ -101,6 +101,106 @@ TextStyle get _estiloTooltip =>
 String _itemTooltip(String? nome, String valor) =>
     nome == null ? valor : '$nome: $valor';
 
+class _ComTabela extends StatefulWidget {
+  const _ComTabela({
+    required this.colunas,
+    required this.linhas,
+    required this.resumo,
+    required this.grafico,
+  });
+
+  final List<String> colunas;
+  final List<List<String>> linhas;
+  final String resumo;
+  final Widget grafico;
+
+  @override
+  State<_ComTabela> createState() => _ComTabelaState();
+}
+
+class _ComTabelaState extends State<_ComTabela> {
+  bool _tabela = false;
+
+  Widget _celula(String texto, {bool titulo = false, bool numero = false}) =>
+      Expanded(
+        child: Text(
+          texto,
+          textAlign: numero ? TextAlign.right : TextAlign.left,
+          style: titulo
+              ? AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600)
+              : AppTextStyles.caption.copyWith(
+                  color: AppColors.textPrimary,
+                  fontFamily: numero ? AppTextStyles.mono : null,
+                ),
+        ),
+      );
+
+  Widget _tabelaDeValores() {
+    return ListView(
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            for (int i = 0; i < widget.colunas.length; i++)
+              _celula(widget.colunas[i], titulo: true, numero: i > 0),
+          ],
+        ),
+        const Divider(height: AppSpacing.md),
+        for (final List<String> linha in widget.linhas)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Row(
+              children: <Widget>[
+                for (int i = 0; i < linha.length; i++)
+                  _celula(linha[i], numero: i > 0),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton.icon(
+            style: TextButton.styleFrom(
+              minimumSize: const Size(0, 32),
+              visualDensity: VisualDensity.compact,
+            ),
+            onPressed: () => setState(() => _tabela = !_tabela),
+            icon: Icon(
+              _tabela ? Icons.show_chart : Icons.table_rows_outlined,
+              size: 16,
+            ),
+            label: Text(_tabela ? 'Ver gráfico' : 'Ver como tabela'),
+          ),
+        ),
+        Expanded(
+          child: _tabela
+              ? _tabelaDeValores()
+              : Semantics(
+                  label: widget.resumo,
+                  child: ExcludeSemantics(child: widget.grafico),
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+String _resumo(String nome, List<PontoSerie> serie, String Function(num) f) {
+  final Iterable<double> valores = serie.map((PontoSerie p) => p.valor);
+  final double menor = valores.reduce((double a, double b) => a < b ? a : b);
+  final double maior = valores.reduce((double a, double b) => a > b ? a : b);
+  return 'Gráfico de $nome: ${serie.length} valores, de ${f(menor)} a '
+      '${f(maior)}. Último: ${serie.last.rotulo}, ${f(serie.last.valor)}. '
+      'Use "Ver como tabela" para ler todos.';
+}
+
 FlGridData get _grade => FlGridData(
       show: true,
       drawVerticalLine: false,
@@ -229,19 +329,41 @@ class GraficoLinha extends StatelessWidget {
       if (minY < 0) minY = 0;
       maxY = ((maior + folga * 0.15) / passo).ceilToDouble() * passo;
     }
-    return LineChart(
-      LineChartData(
-        minY: minY,
-        maxY: maxY,
-        gridData: _grade,
-        borderData: FlBorderData(show: false),
-        titlesData: _titulos(serie),
-        lineTouchData: _toque,
-        lineBarsData: <LineChartBarData>[
-          _barra(serie, AppColors.primary, false),
-          if (_temSecundaria) _barra(serieSecundaria!, corSecundaria, false),
-          if (_temComparacao) _barra(comparacao!, AppColors.textMuted, true),
-        ],
+    String celula(List<PontoSerie>? dados, int i) =>
+        dados == null || i >= dados.length
+            ? '—'
+            : formatarValor(dados[i].valor);
+    return _ComTabela(
+      colunas: <String>[
+        'Data',
+        nomeSerie ?? 'Valor',
+        if (_temSecundaria) nomeSecundaria ?? 'Série 2',
+        if (_temComparacao) 'Período anterior',
+      ],
+      linhas: <List<String>>[
+        for (int i = 0; i < serie.length; i++)
+          <String>[
+            serie[i].rotulo,
+            formatarValor(serie[i].valor),
+            if (_temSecundaria) celula(serieSecundaria, i),
+            if (_temComparacao) celula(comparacao, i),
+          ],
+      ],
+      resumo: _resumo(nomeSerie ?? 'linha', serie, formatarValor),
+      grafico: LineChart(
+        LineChartData(
+          minY: minY,
+          maxY: maxY,
+          gridData: _grade,
+          borderData: FlBorderData(show: false),
+          titlesData: _titulos(serie),
+          lineTouchData: _toque,
+          lineBarsData: <LineChartBarData>[
+            _barra(serie, AppColors.primary, false),
+            if (_temSecundaria) _barra(serieSecundaria!, corSecundaria, false),
+            if (_temComparacao) _barra(comparacao!, AppColors.textMuted, true),
+          ],
+        ),
       ),
     );
   }
@@ -265,40 +387,48 @@ class GraficoBarras extends StatelessWidget {
       return const EmptyState(
           mensagem: 'Sem dados para o período selecionado.');
     }
-    return BarChart(
-      BarChartData(
-        gridData: _grade,
-        borderData: FlBorderData(show: false),
-        titlesData: _titulos(serie),
-        barTouchData: BarTouchData(
-          touchTooltipData: BarTouchTooltipData(
-            getTooltipColor: (BarChartGroupData _) => AppColors.ink,
-            tooltipRoundedRadius: AppSpacing.radiusSm,
-            fitInsideHorizontally: true,
-            fitInsideVertically: true,
-            getTooltipItem: (BarChartGroupData grupo, int i,
-                    BarChartRodData barra, int indiceBarra) =>
-                BarTooltipItem(
-              '${serie[i].rotulo}\n${_itemTooltip(nomeSerie, formatarValor(barra.toY))}',
-              _estiloTooltip,
+    return _ComTabela(
+      colunas: <String>['Item', nomeSerie ?? 'Valor'],
+      linhas: <List<String>>[
+        for (final PontoSerie p in serie)
+          <String>[p.rotulo, formatarValor(p.valor)],
+      ],
+      resumo: _resumo(nomeSerie ?? 'barras', serie, formatarValor),
+      grafico: BarChart(
+        BarChartData(
+          gridData: _grade,
+          borderData: FlBorderData(show: false),
+          titlesData: _titulos(serie),
+          barTouchData: BarTouchData(
+            touchTooltipData: BarTouchTooltipData(
+              getTooltipColor: (BarChartGroupData _) => AppColors.ink,
+              tooltipRoundedRadius: AppSpacing.radiusSm,
+              fitInsideHorizontally: true,
+              fitInsideVertically: true,
+              getTooltipItem: (BarChartGroupData grupo, int i,
+                      BarChartRodData barra, int indiceBarra) =>
+                  BarTooltipItem(
+                '${serie[i].rotulo}\n${_itemTooltip(nomeSerie, formatarValor(barra.toY))}',
+                _estiloTooltip,
+              ),
             ),
           ),
+          barGroups: <BarChartGroupData>[
+            for (int i = 0; i < serie.length; i++)
+              BarChartGroupData(
+                x: i,
+                barRods: <BarChartRodData>[
+                  BarChartRodData(
+                    toY: serie[i].valor,
+                    color: AppColors.primary,
+                    width: 18,
+                    borderRadius:
+                        const BorderRadius.vertical(top: Radius.circular(6)),
+                  ),
+                ],
+              ),
+          ],
         ),
-        barGroups: <BarChartGroupData>[
-          for (int i = 0; i < serie.length; i++)
-            BarChartGroupData(
-              x: i,
-              barRods: <BarChartRodData>[
-                BarChartRodData(
-                  toY: serie[i].valor,
-                  color: AppColors.primary,
-                  width: 18,
-                  borderRadius:
-                      const BorderRadius.vertical(top: Radius.circular(6)),
-                ),
-              ],
-            ),
-        ],
       ),
     );
   }

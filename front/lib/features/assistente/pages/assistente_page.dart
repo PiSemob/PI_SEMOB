@@ -39,6 +39,12 @@ class _AssistentePageState extends ConsumerState<AssistentePage> {
     });
   }
 
+  void _preencher(String texto) {
+    _campo
+      ..text = texto
+      ..selection = TextSelection.collapsed(offset: texto.length);
+  }
+
   Future<void> _enviar([String? texto]) async {
     final String conteudo = texto ?? _campo.text;
     if (conteudo.trim().isEmpty) return;
@@ -65,7 +71,7 @@ class _AssistentePageState extends ConsumerState<AssistentePage> {
         Expanded(
           child: Column(
             children: <Widget>[
-              const _CabecalhoAgente(),
+              _CabecalhoAgente(onSugerir: _preencher),
               if (!largo)
                 Padding(
                   padding: const EdgeInsets.all(AppSpacing.md),
@@ -137,13 +143,15 @@ class AvatarFerretJr extends StatelessWidget {
 }
 
 class _CabecalhoAgente extends ConsumerWidget {
-  const _CabecalhoAgente();
+  const _CabecalhoAgente({required this.onSugerir});
 
-  static const List<String> _abas = <String>[
-    'Análise',
-    'Anomalias',
-    'Previsão',
-    'Relatório',
+  final ValueChanged<String> onSugerir;
+
+  static const List<(String, String)> _atalhos = <(String, String)>[
+    ('Análise', 'Qual foi o cumprimento de viagens no mês mais recente?'),
+    ('Anomalias', 'Teve algum dia atípico na última semana?'),
+    ('Previsão', 'Quantos passageiros nos próximos 7 dias?'),
+    ('Relatório', 'Como exporto um relatório?'),
   ];
 
   @override
@@ -167,7 +175,7 @@ class _CabecalhoAgente extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                const Text('FERRET JR', style: AppTextStyles.section),
+                const Text('Ferret Jr', style: AppTextStyles.section),
                 Text(
                   dados,
                   maxLines: 1,
@@ -181,10 +189,14 @@ class _CabecalhoAgente extends ConsumerWidget {
             Wrap(
               spacing: AppSpacing.sm,
               children: <Widget>[
-                for (final String a in _abas)
-                  Chip(
-                      label: Text(a),
-                      side: const BorderSide(color: AppColors.border)),
+                for (final (String rotulo, String pergunta) in _atalhos)
+                  ActionChip(
+                    label: Text(rotulo),
+                    tooltip: 'Preencher: $pergunta',
+                    avatar: const Icon(Icons.edit_note, size: 16),
+                    side: const BorderSide(color: AppColors.border),
+                    onPressed: () => onSugerir(pergunta),
+                  ),
               ],
             ),
         ],
@@ -197,6 +209,32 @@ class _Historico extends ConsumerWidget {
   const _Historico({required this.estado});
 
   final EstadoAssistente estado;
+
+  Future<void> _apagar(
+      BuildContext context, AssistenteNotifier acoes, Conversa c) async {
+    final bool apagar = await showDialog<bool>(
+          context: context,
+          builder: (BuildContext dialogo) => AlertDialog(
+            title: const Text('Apagar conversa?'),
+            content: Text(
+                '"${c.titulo}" será apagada do histórico e não poderá ser recuperada.'),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () => Navigator.of(dialogo).pop(false),
+                child: const Text('Cancelar'),
+              ),
+              FilledButton(
+                style:
+                    FilledButton.styleFrom(backgroundColor: AppColors.danger),
+                onPressed: () => Navigator.of(dialogo).pop(true),
+                child: const Text('Apagar'),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+    if (apagar) await acoes.apagar(c.id);
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -233,19 +271,31 @@ class _Historico extends ConsumerWidget {
                 itemCount: estado.conversas.length,
                 itemBuilder: (BuildContext context, int i) {
                   final Conversa c = estado.conversas[i];
+                  final bool selecionada = c.id == estado.selecionadaId;
                   return ListTile(
                     dense: true,
-                    selected: c.id == estado.selecionadaId,
-                    selectedTileColor: AppColors.background,
+                    selected: selecionada,
+                    selectedTileColor: AppColors.primarySoft,
+                    selectedColor: AppColors.primary,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppSpacing.sm),
+                      side: selecionada
+                          ? const BorderSide(color: AppColors.primary)
+                          : BorderSide.none,
                     ),
-                    leading: const Icon(Icons.chat_bubble_outline, size: 18),
+                    leading: Icon(
+                        selecionada
+                            ? Icons.chat_bubble
+                            : Icons.chat_bubble_outline,
+                        size: 18),
                     title: Text(
                       c.titulo,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.body,
+                      style: AppTextStyles.body.copyWith(
+                        fontWeight:
+                            selecionada ? FontWeight.w600 : FontWeight.w400,
+                      ),
                     ),
                     trailing: c.local && c.mensagens.isEmpty
                         ? null
@@ -253,7 +303,7 @@ class _Historico extends ConsumerWidget {
                             tooltip: 'Apagar conversa',
                             visualDensity: VisualDensity.compact,
                             icon: const Icon(Icons.delete_outline, size: 16),
-                            onPressed: () => acoes.apagar(c.id),
+                            onPressed: () => _apagar(context, acoes, c),
                           ),
                     onTap: () => acoes.selecionar(c.id),
                   );
@@ -296,7 +346,7 @@ class _Sugestoes extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                   child: AppCard(
                     padding: EdgeInsets.zero,
-                    child: InkWell(
+                    child: AreaClicavel(
                       onTap: () => onSelecionar(s),
                       child: Padding(
                         padding: const EdgeInsets.all(AppSpacing.md),

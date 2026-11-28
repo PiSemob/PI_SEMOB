@@ -12,6 +12,7 @@ import '../../features/login/pages/recuperar_senha_page.dart';
 import '../../features/login/pages/redefinir_senha_page.dart';
 import '../../features/operacao/pages/operacao_page.dart';
 import '../../features/usuarios/pages/usuarios_page.dart';
+import '../../shared/configuracoes.dart';
 import '../../shared/widgets/app_shell.dart';
 import '../autenticacao/sessao.dart';
 
@@ -33,6 +34,32 @@ const Set<String> rotasPublicas = <String>{
 };
 
 const Set<String> rotasDeAdministrador = <String>{'/usuarios'};
+
+Future<bool> confirmarSaidaDasConfiguracoes(BuildContext context) async {
+  final ProviderContainer estado = ProviderScope.containerOf(context);
+  if (!estado.read(configuracoesPendentesProvider)) return true;
+  final bool sair = await showDialog<bool>(
+        context: context,
+        builder: (BuildContext dialogo) => AlertDialog(
+          title: const Text('Sair sem salvar?'),
+          content: const Text(
+              'As alterações nas configurações ainda não foram salvas.'),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogo).pop(false),
+              child: const Text('Continuar editando'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogo).pop(true),
+              child: const Text('Sair sem salvar'),
+            ),
+          ],
+        ),
+      ) ??
+      false;
+  if (sair) estado.read(configuracoesPendentesProvider.notifier).state = false;
+  return sair;
+}
 
 String? protegerRota(bool logado, String caminho, {bool admin = false}) {
   final bool publica = rotasPublicas.contains(caminho);
@@ -103,6 +130,8 @@ GoRouter criarRouter({
             GoRoute(
               path: '/configuracoes',
               builder: (_, __) => const ConfiguracoesPage(),
+              onExit: (BuildContext context, GoRouterState _) =>
+                  confirmarSaidaDasConfiguracoes(context),
             ),
             GoRoute(
               path: '/usuarios',

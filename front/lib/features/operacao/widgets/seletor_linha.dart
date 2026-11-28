@@ -38,19 +38,10 @@ class SeletorLinha extends ConsumerWidget {
               ativa: atual == null,
               onTap: () => notifier.selecionar(null)),
           for (final LinhaOnibus l in painel.linhas)
-            Tooltip(
-              message: l.nome,
-              child: TagFiltro(
-                texto: l.codigo,
-                ativa: atual == l.codigo,
-                onTap: () => notifier.selecionar(l.codigo),
-              ),
-            ),
-          if (atual != null && painel.linha(atual) != null)
-            Padding(
-              padding: const EdgeInsets.only(left: AppSpacing.sm),
-              child:
-                  Text(painel.linha(atual)!.nome, style: AppTextStyles.caption),
+            TagFiltro(
+              texto: '${l.codigo} · ${l.destino}',
+              ativa: atual == l.codigo,
+              onTap: () => notifier.selecionar(l.codigo),
             ),
         ],
       ),

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobi_ai/core/api/api_client.dart';
-import 'package:mobi_ai/shared/widgets/app_shell.dart';
+import 'package:ferret/core/api/api_client.dart';
+import 'package:ferret/shared/widgets/app_shell.dart';
 
 class _ApiFalsa extends ApiClient {
   _ApiFalsa(this.respostas);

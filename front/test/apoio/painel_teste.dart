@@ -1,4 +1,4 @@
-import 'package:mobi_ai/shared/painel.dart';
+import 'package:ferret/shared/painel.dart';
 
 Painel painelDeTeste() => Painel.deJson(<String, dynamic>{
       'inicio': '2026-09-13',

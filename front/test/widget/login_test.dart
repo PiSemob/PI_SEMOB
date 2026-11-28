@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mobi_ai/core/autenticacao/servico_autenticacao.dart';
-import 'package:mobi_ai/core/autenticacao/sessao.dart';
-import 'package:mobi_ai/features/login/pages/login_page.dart';
+import 'package:ferret/core/autenticacao/servico_autenticacao.dart';
+import 'package:ferret/core/autenticacao/sessao.dart';
+import 'package:ferret/features/login/pages/login_page.dart';
 
 import '../apoio/api_falsa.dart';
 
@@ -64,7 +64,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Informe um e-mail válido'), findsOneWidget);
-    expect(find.text('Mínimo de 4 caracteres'), findsOneWidget);
+    expect(find.text('Mínimo de 8 caracteres'), findsOneWidget);
     expect(servico.chamadas, isEmpty);
   });
 
@@ -90,7 +90,7 @@ void main() {
 
     await tester.enterText(
         find.byType(TextFormField).at(0), 'ana@semob.sp.gov.br');
-    await tester.enterText(find.byType(TextFormField).at(1), 'errada');
+    await tester.enterText(find.byType(TextFormField).at(1), 'senha-errada');
     await tester.tap(find.text('Entrar'));
     await tester.pumpAndSettle();
 

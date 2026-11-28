@@ -29,7 +29,9 @@ const List<String> diasSemana = <String>[
 ];
 
 String fmtCompacto(num valor) {
-  if (valor.abs() >= 1000000) return '${(valor / 1000000).toStringAsFixed(1)}M';
-  if (valor.abs() >= 1000) return '${(valor / 1000).toStringAsFixed(0)}k';
+  if (valor.abs() >= 1000000) {
+    return '${(valor / 1000000).toStringAsFixed(1).replaceAll('.', ',')} mi';
+  }
+  if (valor.abs() >= 1000) return '${(valor / 1000).toStringAsFixed(0)} mil';
   return valor.toStringAsFixed(0);
 }

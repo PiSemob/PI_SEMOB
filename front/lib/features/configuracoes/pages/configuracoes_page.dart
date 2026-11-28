@@ -23,6 +23,7 @@ class _ConfiguracoesPageState extends ConsumerState<ConfiguracoesPage> {
 
   bool _alertas = true;
   bool _relatorios = false;
+  ConfiguracoesApp? _salvas;
   bool _carregando = true;
   bool _salvando = false;
   String? _erroCarga;
@@ -41,12 +42,29 @@ class _ConfiguracoesPageState extends ConsumerState<ConfiguracoesPage> {
     super.dispose();
   }
 
+  ConfiguracoesApp get _atuais => ConfiguracoesApp(
+        organizacao: _organizacao.text,
+        cidade: _cidade.text,
+        alertasAnomalia: _alertas,
+        relatoriosAutomaticos: _relatorios,
+        emailRelatorios: _emailRelatorios.text,
+      );
+
+  bool get _pendente => _salvas != null && !_atuais.igualA(_salvas!);
+
   void _preencher(ConfiguracoesApp ajustes) {
     _organizacao.text = ajustes.organizacao;
     _cidade.text = ajustes.cidade;
     _emailRelatorios.text = ajustes.emailRelatorios;
     _alertas = ajustes.alertasAnomalia;
     _relatorios = ajustes.relatoriosAutomaticos;
+    _salvas = ajustes;
+    ref.read(configuracoesPendentesProvider.notifier).state = false;
+  }
+
+  void _alterou([VoidCallback? mudanca]) {
+    setState(mudanca ?? () {});
+    ref.read(configuracoesPendentesProvider.notifier).state = _pendente;
   }
 
   Future<void> _carregar() async {
@@ -67,13 +85,7 @@ class _ConfiguracoesPageState extends ConsumerState<ConfiguracoesPage> {
 
   Future<void> _salvar() async {
     setState(() => _salvando = true);
-    final ConfiguracoesApp ajustes = ConfiguracoesApp(
-      organizacao: _organizacao.text,
-      cidade: _cidade.text,
-      alertasAnomalia: _alertas,
-      relatoriosAutomaticos: _relatorios,
-      emailRelatorios: _emailRelatorios.text,
-    );
+    final ConfiguracoesApp ajustes = _atuais;
     try {
       final Map<String, dynamic> corpo = await ref
           .read(apiClientProvider)
@@ -113,8 +125,15 @@ class _ConfiguracoesPageState extends ConsumerState<ConfiguracoesPage> {
           titulo: 'Organização',
           child: DuasColunas(
             esquerda: AppTextField(
-                label: 'Nome da Organização', controller: _organizacao),
-            direita: AppTextField(label: 'Cidade', controller: _cidade),
+              label: 'Nome da organização',
+              controller: _organizacao,
+              onChanged: (_) => _alterou(),
+            ),
+            direita: AppTextField(
+              label: 'Cidade',
+              controller: _cidade,
+              onChanged: (_) => _alterou(),
+            ),
           ),
         ),
         Secao(
@@ -124,9 +143,9 @@ class _ConfiguracoesPageState extends ConsumerState<ConfiguracoesPage> {
               OpcaoLigaDesliga(
                 titulo: 'Alertas de anomalia',
                 descricao:
-                    'Mostrar no sino os dias atípicos apontados pelo Isolation Forest',
+                    'Mostrar no sino os dias em que a operação fugiu do padrão',
                 valor: _alertas,
-                onChanged: (bool v) => setState(() => _alertas = v),
+                onChanged: (bool v) => _alterou(() => _alertas = v),
               ),
               const Divider(height: AppSpacing.lg),
               OpcaoLigaDesliga(
@@ -134,7 +153,7 @@ class _ConfiguracoesPageState extends ConsumerState<ConfiguracoesPage> {
                 descricao:
                     'Envio diário do Relatório Executivo em PDF por e-mail',
                 valor: _relatorios,
-                onChanged: (bool v) => setState(() => _relatorios = v),
+                onChanged: (bool v) => _alterou(() => _relatorios = v),
               ),
               if (_relatorios) ...<Widget>[
                 const SizedBox(height: AppSpacing.md),
@@ -144,22 +163,39 @@ class _ConfiguracoesPageState extends ConsumerState<ConfiguracoesPage> {
                   controller: _emailRelatorios,
                   icone: Icons.mail_outline,
                   keyboardType: TextInputType.emailAddress,
+                  onChanged: (_) => _alterou(),
                 ),
               ],
             ],
           ),
         ),
-        Align(
-          alignment: Alignment.centerRight,
-          child: SizedBox(
-            width: 240,
-            child: AppButton(
-              label: 'Salvar configurações',
-              icone: Icons.save_outlined,
-              carregando: _salvando,
-              onPressed: _salvar,
+        Wrap(
+          alignment: WrapAlignment.end,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpacing.md,
+          runSpacing: AppSpacing.sm,
+          children: <Widget>[
+            if (_pendente)
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  'Há alterações não salvas',
+                  style: AppTextStyles.caption.copyWith(
+                    color: AppColors.warning,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            SizedBox(
+              width: 240,
+              child: AppButton(
+                label: 'Salvar configurações',
+                icone: Icons.save_outlined,
+                carregando: _salvando,
+                onPressed: _salvar,
+              ),
             ),
-          ),
+          ],
         ),
       ],
     );
@@ -181,9 +217,9 @@ class _SobreAPlataforma extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text('Ferret BI Platform', style: AppTextStyles.section),
+                Text('Ferret', style: AppTextStyles.section),
                 Text(
-                  'Dashboard de Operação de Transporte',
+                  'Inteligência de mobilidade para o transporte municipal',
                   style: AppTextStyles.caption,
                 ),
                 Text(

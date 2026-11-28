@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mobi_ai/shared/providers.dart';
+import 'package:ferret/shared/providers.dart';
 
 void main() {
   group('FiltroPeriodoNotifier Tests', () {

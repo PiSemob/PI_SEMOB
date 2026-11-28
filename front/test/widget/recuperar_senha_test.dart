@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mobi_ai/core/autenticacao/servico_autenticacao.dart';
-import 'package:mobi_ai/core/autenticacao/sessao.dart';
-import 'package:mobi_ai/features/login/pages/login_page.dart';
-import 'package:mobi_ai/features/login/pages/recuperar_senha_page.dart';
-import 'package:mobi_ai/features/login/pages/redefinir_senha_page.dart';
+import 'package:ferret/core/autenticacao/servico_autenticacao.dart';
+import 'package:ferret/core/autenticacao/sessao.dart';
+import 'package:ferret/features/login/pages/login_page.dart';
+import 'package:ferret/features/login/pages/recuperar_senha_page.dart';
+import 'package:ferret/features/login/pages/redefinir_senha_page.dart';
 
 class _ServicoFalho implements ServicoAutenticacao {
   @override

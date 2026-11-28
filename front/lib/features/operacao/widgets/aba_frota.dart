@@ -107,60 +107,9 @@ class AbaFrota extends ConsumerWidget {
               },
             ),
             _CalorPorHorario(painel: p, linha: linha),
-            AppCard(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  AppSectionTitle(
-                    'Viagens com problema',
-                    subtitulo: '${problemas.length} no período'
-                        '${escolhida == null ? '' : ' · linha ${escolhida.codigo}'}',
-                  ),
-                  if (problemas.isEmpty)
-                    const EmptyState(
-                      icone: Icons.check_circle_outline,
-                      mensagem:
-                          'Nenhuma viagem deixou de ser iniciada, realizada ou terminada.',
-                    )
-                  else
-                    TabelaOrdenavel<ViagemComProblema>(
-                      itens: problemas,
-                      crescente: false,
-                      colunas: <ColunaTabela<ViagemComProblema>>[
-                        ColunaTabela<ViagemComProblema>(
-                          titulo: 'Data',
-                          valor: (ViagemComProblema v) => v.data,
-                          texto: (ViagemComProblema v) => fmtData(v.data),
-                        ),
-                        ColunaTabela<ViagemComProblema>(
-                          titulo: 'Linha',
-                          valor: (ViagemComProblema v) => v.linha,
-                        ),
-                        ColunaTabela<ViagemComProblema>(
-                          titulo: 'Situação',
-                          valor: (ViagemComProblema v) => v.situacaoTexto,
-                        ),
-                        ColunaTabela<ViagemComProblema>(
-                          titulo: 'Atendimento',
-                          valor: (ViagemComProblema v) => v.atendimento,
-                        ),
-                        ColunaTabela<ViagemComProblema>(
-                          titulo: 'Saída programada',
-                          valor: (ViagemComProblema v) =>
-                              v.inicioProgramado ?? '',
-                          texto: (ViagemComProblema v) =>
-                              v.inicioProgramado ?? '—',
-                        ),
-                        ColunaTabela<ViagemComProblema>(
-                          titulo: 'Veículo',
-                          valor: (ViagemComProblema v) => v.prefixo ?? '',
-                          texto: (ViagemComProblema v) => v.prefixo ?? '—',
-                        ),
-                      ],
-                    ),
-                ],
-              ),
+            _ViagensComProblema(
+              problemas: problemas,
+              linha: escolhida?.codigo,
             ),
             _DiasAtipicos(painel: p, filtro: filtro, linha: linha),
             if (linha != null)
@@ -453,9 +402,13 @@ class _CalorPorHorario extends StatelessWidget {
           AppSectionTitle(
             'Partidas por faixa horária',
             subtitulo:
-                'Média de viagens por dia, de ${fmtData(painel.inicio)} a ${fmtData(painel.fim)}'
-                '${linha == null ? ' · todas as linhas' : ' · linha $linha'}',
+                'Média de viagens por dia${linha == null ? ', todas as linhas' : ', linha $linha'}',
           ),
+          AvisoNoCartao(
+            texto: 'Este gráfico usa toda a base, de ${fmtData(painel.inicio)} '
+                'a ${fmtData(painel.fim)}, e não muda com o filtro de período.',
+          ),
+          const SizedBox(height: AppSpacing.md),
           MapaCalor(
             linhas: diasSemana,
             colunas: <String>[for (final int h in horas) '${h}h'],
@@ -464,6 +417,106 @@ class _CalorPorHorario extends StatelessWidget {
             descrever: (int d, int h, double v) =>
                 '${diasSemana[d]}, ${horas[h]}h: ${v.toStringAsFixed(1).replaceAll('.', ',')} viagens',
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ViagensComProblema extends StatefulWidget {
+  const _ViagensComProblema({required this.problemas, required this.linha});
+
+  final List<ViagemComProblema> problemas;
+  final String? linha;
+
+  @override
+  State<_ViagensComProblema> createState() => _ViagensComProblemaState();
+}
+
+class _ViagensComProblemaState extends State<_ViagensComProblema> {
+  String? _situacao;
+
+  @override
+  Widget build(BuildContext context) {
+    final List<String> situacoes = <String>{
+      for (final ViagemComProblema v in widget.problemas) v.situacaoTexto,
+    }.toList()
+      ..sort();
+    final List<ViagemComProblema> problemas = widget.problemas
+        .where((ViagemComProblema v) =>
+            _situacao == null || v.situacaoTexto == _situacao)
+        .toList();
+
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          AppSectionTitle(
+            'Viagens com problema',
+            subtitulo: '${widget.problemas.length} no período'
+                '${widget.linha == null ? '' : ' · linha ${widget.linha}'}',
+          ),
+          if (situacoes.length > 1) ...<Widget>[
+            Wrap(
+              runSpacing: AppSpacing.xs,
+              children: <Widget>[
+                TagFiltro(
+                  texto: 'Todas',
+                  ativa: _situacao == null,
+                  onTap: () => setState(() => _situacao = null),
+                ),
+                for (final String s in situacoes)
+                  TagFiltro(
+                    texto: s,
+                    ativa: _situacao == s,
+                    onTap: () => setState(() => _situacao = s),
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+          if (problemas.isEmpty)
+            const EmptyState(
+              icone: Icons.check_circle_outline,
+              mensagem:
+                  'Nenhuma viagem deixou de ser iniciada, realizada ou terminada.',
+            )
+          else
+            TabelaOrdenavel<ViagemComProblema>(
+              itens: problemas,
+              crescente: false,
+              porPagina: 25,
+              colunas: <ColunaTabela<ViagemComProblema>>[
+                ColunaTabela<ViagemComProblema>(
+                  titulo: 'Data',
+                  valor: (ViagemComProblema v) => v.data,
+                  texto: (ViagemComProblema v) => fmtData(v.data),
+                ),
+                ColunaTabela<ViagemComProblema>(
+                  titulo: 'Linha',
+                  valor: (ViagemComProblema v) => v.linha,
+                ),
+                ColunaTabela<ViagemComProblema>(
+                  titulo: 'Situação',
+                  valor: (ViagemComProblema v) => v.situacaoTexto,
+                ),
+                ColunaTabela<ViagemComProblema>(
+                  titulo: 'Atendimento',
+                  valor: (ViagemComProblema v) => v.atendimento,
+                ),
+                ColunaTabela<ViagemComProblema>(
+                  titulo: 'Saída programada',
+                  valor: (ViagemComProblema v) => v.inicioProgramado ?? '',
+                  texto: (ViagemComProblema v) => v.inicioProgramado ?? '—',
+                ),
+                ColunaTabela<ViagemComProblema>(
+                  titulo: 'Veículo',
+                  valor: (ViagemComProblema v) => v.prefixo ?? '',
+                  texto: (ViagemComProblema v) => v.prefixo ?? '—',
+                ),
+              ],
+            ),
         ],
       ),
     );

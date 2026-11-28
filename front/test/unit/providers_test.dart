@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobi_ai/core/autenticacao/sessao.dart';
-import 'package:mobi_ai/core/router/app_router.dart';
+import 'package:ferret/core/autenticacao/sessao.dart';
+import 'package:ferret/core/router/app_router.dart';
 
 class _ArmazenamentoFalso extends ArmazenamentoSessao {
   String? token;

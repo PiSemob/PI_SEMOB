@@ -37,8 +37,8 @@ const List<NavItem> navItems = <NavItem>[
     label: 'Visão geral',
     icone: Icons.space_dashboard_outlined,
     grupo: 'PAINÉIS',
-    titulo: 'Dashboard Principal',
-    subtitulo: 'Visão geral da operação',
+    titulo: 'Visão geral',
+    subtitulo: 'Resumo da operação no período escolhido',
   ),
   NavItem(
     rota: '/operacao',
@@ -120,58 +120,73 @@ class AppShell extends ConsumerWidget {
         ? itemConfiguracoes
         : itens[indice < 0 ? 0 : indice];
 
+    final String tituloDaAba = '${atual.label} · Ferret';
+
     if (largo) {
       final bool fixa = ref.watch(sidebarFixaProvider);
-      return Scaffold(
-        body: SafeArea(
-          child: Stack(
-            children: <Widget>[
-              AnimatedPadding(
-                duration: _duracaoMenu,
-                curve: Curves.easeOut,
-                padding: EdgeInsets.only(
-                  left: fixa ? _larguraAberta : _larguraEncolhida,
+      return Title(
+        title: tituloDaAba,
+        color: AppColors.primary,
+        child: Scaffold(
+          body: SafeArea(
+            child: Stack(
+              children: <Widget>[
+                AnimatedPadding(
+                  duration: _duracaoMenu,
+                  curve: Curves.easeOut,
+                  padding: EdgeInsets.only(
+                    left: fixa ? _larguraAberta : _larguraEncolhida,
+                  ),
+                  child: Column(
+                    children: <Widget>[
+                      _Header(item: atual),
+                      Expanded(child: AtualizacaoPeriodica(child: child)),
+                    ],
+                  ),
                 ),
-                child: Column(
-                  children: <Widget>[
-                    _Header(item: atual),
-                    Expanded(child: AtualizacaoPeriodica(child: child)),
-                  ],
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  bottom: 0,
+                  child: _Sidebar(itens: itens, indice: indice),
                 ),
-              ),
-              Positioned(
-                left: 0,
-                top: 0,
-                bottom: 0,
-                child: _Sidebar(itens: itens, indice: indice),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       );
     }
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Text(atual.titulo, style: AppTextStyles.title),
-            Text(atual.subtitulo, style: AppTextStyles.caption),
+    return Title(
+      title: tituloDaAba,
+      color: AppColors.primary,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(atual.titulo, style: AppTextStyles.title),
+              Text(atual.subtitulo, style: AppTextStyles.caption),
+            ],
+          ),
+          actions: <Widget>[
+            const _PeriodoDosDados(),
+            const SinoNotificacoes(),
+            IconButton(
+              tooltip: 'Exportar relatórios',
+              icon: const Icon(Icons.file_download_outlined),
+              onPressed: () => context.go('/dados?aba=relatorios'),
+            ),
+            const SizedBox(width: AppSpacing.sm),
           ],
         ),
-        actions: const <Widget>[
-          _PeriodoDosDados(),
-          SinoNotificacoes(),
-          SizedBox(width: AppSpacing.sm)
-        ],
+        drawer: Drawer(
+          backgroundColor: AppColors.sidebar,
+          child: _Sidebar(itens: itens, indice: indice, dentroDoDrawer: true),
+        ),
+        body: AtualizacaoPeriodica(child: child),
       ),
-      drawer: Drawer(
-        backgroundColor: AppColors.sidebar,
-        child: _Sidebar(itens: itens, indice: indice, dentroDoDrawer: true),
-      ),
-      body: AtualizacaoPeriodica(child: child),
     );
   }
 }
@@ -259,10 +274,18 @@ class _SidebarState extends ConsumerState<_Sidebar> {
   Widget _encolhida() {
     return Column(
       children: <Widget>[
-        const SizedBox(
-          height: 64,
-          child: Center(child: AppLogo(compacto: true)),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 64),
+          child: const Center(child: AppLogo(compacto: true)),
         ),
+        IconButton(
+          tooltip: 'Abrir menu',
+          visualDensity: VisualDensity.compact,
+          icon: const Icon(Icons.keyboard_double_arrow_right,
+              size: 18, color: AppColors.sidebarText),
+          onPressed: () => _alternarFixa(false),
+        ),
+        const SizedBox(height: AppSpacing.xs),
         const Divider(height: 1),
         Expanded(
           child: ListView(
@@ -301,7 +324,6 @@ class _SidebarState extends ConsumerState<_Sidebar> {
             child: Text(
               n.grupo,
               style: AppTextStyles.overline.copyWith(
-                fontSize: 10.5,
                 letterSpacing: 0.8,
                 color: AppColors.textMuted,
               ),
@@ -321,14 +343,14 @@ class _SidebarState extends ConsumerState<_Sidebar> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        SizedBox(
-          height: 64,
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 64),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.md + 2,
-              0,
               AppSpacing.sm,
-              0,
+              AppSpacing.sm,
+              AppSpacing.sm,
             ),
             child: Row(
               children: <Widget>[
@@ -384,7 +406,7 @@ class _SidebarState extends ConsumerState<_Sidebar> {
                 child: Text(
                   usuario?.iniciais ?? '?',
                   style: const TextStyle(
-                    fontSize: 11.5,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: AppColors.primary,
                   ),
@@ -410,8 +432,8 @@ class _SidebarState extends ConsumerState<_Sidebar> {
                       usuario?.email ?? '',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.caption.copyWith(
-                          fontSize: 11.5, color: AppColors.sidebarText),
+                      style: AppTextStyles.caption
+                          .copyWith(color: AppColors.sidebarText),
                     ),
                   ],
                 ),
@@ -441,21 +463,26 @@ class _ItemNavIcone extends StatelessWidget {
   Widget build(BuildContext context) {
     return Tooltip(
       message: item.label,
+      excludeFromSemantics: true,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 1),
         child: Material(
           color: selecionado ? AppColors.sidebarActive : Colors.transparent,
           borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-          child: InkWell(
+          child: AreaClicavel(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
             hoverColor: AppColors.sidebarHover,
-            child: SizedBox(
-              height: 38,
-              child: Icon(
-                item.icone,
-                size: 19,
-                color: selecionado ? AppColors.primary : AppColors.sidebarText,
+            rotulo: item.label,
+            selecionado: selecionado,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Center(
+                child: Icon(
+                  item.icone,
+                  size: 19,
+                  color:
+                      selecionado ? AppColors.primary : AppColors.sidebarText,
+                ),
               ),
             ),
           ),
@@ -485,10 +512,10 @@ class _ItemNav extends StatelessWidget {
       child: Material(
         color: selecionado ? AppColors.sidebarActive : Colors.transparent,
         borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-        child: InkWell(
+        child: AreaClicavel(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
           hoverColor: AppColors.sidebarHover,
+          selecionado: selecionado,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
             child: Row(
@@ -519,7 +546,7 @@ class _ItemNav extends StatelessWidget {
                     child: Text(
                       item.badge!,
                       style: const TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: AppColors.primary,
                       ),
@@ -550,8 +577,9 @@ class _Header extends StatelessWidget {
     final bool compacto = MediaQuery.sizeOf(context).width < 1250;
 
     return Container(
-      height: 64,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      constraints: const BoxConstraints(minHeight: 64),
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
       decoration: const BoxDecoration(
         color: AppColors.surface,
         border: Border(bottom: BorderSide(color: AppColors.border)),
@@ -565,10 +593,8 @@ class _Header extends StatelessWidget {
               children: <Widget>[
                 Text(
                   _capitalizar(item.grupo),
-                  style: AppTextStyles.caption.copyWith(
-                    fontSize: 11.5,
-                    color: AppColors.textMuted,
-                  ),
+                  style: AppTextStyles.caption
+                      .copyWith(color: AppColors.textMuted),
                 ),
                 Text(
                   item.titulo,
@@ -633,19 +659,23 @@ class _StatusApi extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AsyncValue<bool> estado = ref.watch(apiNoArProvider);
-    final (Color cor, String texto, String dica) = switch (estado) {
+    final (Color cor, IconData icone, String texto, String dica) =
+        switch (estado) {
       AsyncData<bool>(value: true) => (
           AppColors.success,
+          Icons.cloud_done_outlined,
           'API no ar',
           'Previsões e anomalias disponíveis',
         ),
       AsyncData<bool>() || AsyncError<bool>() => (
           AppColors.danger,
+          Icons.cloud_off_outlined,
           'API fora do ar',
           'Previsões e anomalias indisponíveis · toque para tentar de novo',
         ),
       _ => (
           AppColors.textMuted,
+          Icons.cloud_sync_outlined,
           'Verificando API',
           'Procurando a API em $apiUrl'
         ),
@@ -653,20 +683,17 @@ class _StatusApi extends ConsumerWidget {
 
     return Tooltip(
       message: dica,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+      excludeFromSemantics: true,
+      child: AreaClicavel(
         onTap: estado.isLoading ? null : () => ref.invalidate(apiNoArProvider),
+        rotulo: compacto ? '$texto. $dica' : dica,
         child: Padding(
           padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.xs, vertical: AppSpacing.xs),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(color: cor, shape: BoxShape.circle),
-              ),
+              Icon(icone, size: 16, color: cor),
               if (!compacto) ...<Widget>[
                 const SizedBox(width: 6),
                 Text(
