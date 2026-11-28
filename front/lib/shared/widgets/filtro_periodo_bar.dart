@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
 import '../painel.dart';
 import '../providers.dart';
+import 'app_widgets.dart';
 
 class FiltroPeriodoBar extends ConsumerWidget {
   const FiltroPeriodoBar({super.key, this.mostrarComparacao = true});
@@ -94,27 +95,29 @@ class FiltroPeriodoBar extends ConsumerWidget {
             ),
           ),
           if (mostrarComparacao)
-            InkWell(
-              borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-              onTap: () =>
-                  ref.read(filtroPeriodoProvider.notifier).alternarComparacao(),
-              child: Padding(
-                padding: const EdgeInsets.only(right: AppSpacing.sm),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Checkbox(
-                      value: filtro.comparar,
-                      visualDensity: VisualDensity.compact,
-                      onChanged: (_) => ref
-                          .read(filtroPeriodoProvider.notifier)
-                          .alternarComparacao(),
-                    ),
-                    const Text(
-                      'Comparar com período anterior',
-                      style: AppTextStyles.label,
-                    ),
-                  ],
+            MergeSemantics(
+              child: AreaClicavel(
+                onTap: () => ref
+                    .read(filtroPeriodoProvider.notifier)
+                    .alternarComparacao(),
+                child: Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.sm),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Checkbox(
+                        value: filtro.comparar,
+                        visualDensity: VisualDensity.compact,
+                        onChanged: (_) => ref
+                            .read(filtroPeriodoProvider.notifier)
+                            .alternarComparacao(),
+                      ),
+                      const Text(
+                        'Comparar com período anterior',
+                        style: AppTextStyles.label,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -142,8 +145,10 @@ class _Pilula extends StatelessWidget {
     final Color cor = ativa ? AppColors.primary : AppColors.textSecondary;
     return Material(
       color: ativa ? AppColors.primarySoft : Colors.transparent,
-      child: InkWell(
+      child: AreaClicavel(
         onTap: onTap,
+        raio: 0,
+        selecionado: ativa,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           child: Row(

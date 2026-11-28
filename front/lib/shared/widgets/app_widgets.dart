@@ -86,6 +86,9 @@ class AppTextField extends StatefulWidget {
     this.keyboardType,
     this.validator,
     this.onSubmitted,
+    this.onChanged,
+    this.autofillHints,
+    this.textInputAction,
   });
 
   final String label;
@@ -97,6 +100,9 @@ class AppTextField extends StatefulWidget {
   final TextInputType? keyboardType;
   final String? Function(String?)? validator;
   final ValueChanged<String>? onSubmitted;
+  final ValueChanged<String>? onChanged;
+  final Iterable<String>? autofillHints;
+  final TextInputAction? textInputAction;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -110,31 +116,39 @@ class _AppTextFieldState extends State<AppTextField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(widget.label, style: AppTextStyles.label),
+        ExcludeSemantics(
+          child: Text(widget.label, style: AppTextStyles.label),
+        ),
         const SizedBox(height: 6),
-        TextFormField(
-          controller: widget.controller,
-          obscureText: _oculto,
-          keyboardType: widget.keyboardType,
-          validator: widget.validator,
-          onFieldSubmitted: widget.onSubmitted,
-          decoration: InputDecoration(
-            hintText: widget.hint,
-            prefixIcon:
-                widget.icone == null ? null : Icon(widget.icone, size: 19),
-            suffixIcon: widget.obscure
-                ? IconButton(
-                    tooltip: _oculto ? 'Mostrar senha' : 'Ocultar senha',
-                    icon: Icon(
-                      _oculto
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                      size: 19,
-                      color: AppColors.textMuted,
-                    ),
-                    onPressed: () => setState(() => _oculto = !_oculto),
-                  )
-                : null,
+        Semantics(
+          label: widget.label,
+          child: TextFormField(
+            controller: widget.controller,
+            obscureText: _oculto,
+            keyboardType: widget.keyboardType,
+            validator: widget.validator,
+            onFieldSubmitted: widget.onSubmitted,
+            onChanged: widget.onChanged,
+            autofillHints: widget.autofillHints,
+            textInputAction: widget.textInputAction,
+            decoration: InputDecoration(
+              hintText: widget.hint,
+              prefixIcon:
+                  widget.icone == null ? null : Icon(widget.icone, size: 19),
+              suffixIcon: widget.obscure
+                  ? IconButton(
+                      tooltip: _oculto ? 'Mostrar senha' : 'Ocultar senha',
+                      icon: Icon(
+                        _oculto
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                        size: 19,
+                        color: AppColors.textMuted,
+                      ),
+                      onPressed: () => setState(() => _oculto = !_oculto),
+                    )
+                  : null,
+            ),
           ),
         ),
       ],
@@ -206,6 +220,57 @@ class EmptyState extends StatelessWidget {
   }
 }
 
+class AreaClicavel extends StatefulWidget {
+  const AreaClicavel({
+    super.key,
+    required this.child,
+    required this.onTap,
+    this.raio = AppSpacing.radiusSm,
+    this.hoverColor,
+    this.rotulo,
+    this.selecionado,
+  });
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final double raio;
+  final Color? hoverColor;
+  final String? rotulo;
+  final bool? selecionado;
+
+  @override
+  State<AreaClicavel> createState() => _AreaClicavelState();
+}
+
+class _AreaClicavelState extends State<AreaClicavel> {
+  bool _foco = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final BorderRadius raio = BorderRadius.circular(widget.raio);
+    return Semantics(
+      button: true,
+      selected: widget.selecionado,
+      label: widget.rotulo,
+      child: InkWell(
+        onTap: widget.onTap,
+        borderRadius: raio,
+        hoverColor: widget.hoverColor,
+        onFocusChange: (bool foco) => setState(() => _foco = foco),
+        child: DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            borderRadius: raio,
+            border:
+                _foco ? Border.all(color: AppColors.primary, width: 2) : null,
+          ),
+          child: widget.child,
+        ),
+      ),
+    );
+  }
+}
+
 class TagFiltro extends StatelessWidget {
   const TagFiltro({
     super.key,
@@ -231,9 +296,9 @@ class TagFiltro extends StatelessWidget {
             color: ativa ? AppColors.primary : AppColors.border,
           ),
         ),
-        child: InkWell(
+        child: AreaClicavel(
           onTap: onTap,
-          borderRadius: raio,
+          selecionado: ativa,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             child: Text(
@@ -245,6 +310,37 @@ class TagFiltro extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class AvisoNoCartao extends StatelessWidget {
+  const AvisoNoCartao({super.key, required this.texto});
+
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm + 4, vertical: AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: AppColors.primarySoft,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+      ),
+      child: Row(
+        children: <Widget>[
+          const Icon(Icons.info_outline, size: 16, color: AppColors.primary),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(
+              texto,
+              style:
+                  AppTextStyles.caption.copyWith(color: AppColors.textPrimary),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -297,12 +393,12 @@ class AppLogo extends StatelessWidget {
       children: <Widget>[
         marca,
         const SizedBox(width: 10),
-        Flexible(
+        const Flexible(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              const Text(
+              Text(
                 'Ferret',
                 style: TextStyle(
                   fontSize: 17,
@@ -315,7 +411,7 @@ class AppLogo extends StatelessWidget {
                 'Inteligência de mobilidade',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.caption.copyWith(fontSize: 11),
+                style: AppTextStyles.caption,
               ),
             ],
           ),

@@ -43,19 +43,21 @@ class OpcaoLigaDesliga extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(titulo, style: AppTextStyles.label),
-              Text(descricao, style: AppTextStyles.caption),
-            ],
+    return MergeSemantics(
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(titulo, style: AppTextStyles.label),
+                Text(descricao, style: AppTextStyles.caption),
+              ],
+            ),
           ),
-        ),
-        Switch(value: valor, onChanged: onChanged),
-      ],
+          Switch(value: valor, onChanged: onChanged),
+        ],
+      ),
     );
   }
 }
