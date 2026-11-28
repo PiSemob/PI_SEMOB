@@ -40,7 +40,7 @@ API FastAPI  ──────────────▶  app Flutter (front/)
 │   │   │   └── planejamento/ Prophet, SARIMAX e a escolha entre eles
 │   │   ├── api/              rotas da API: login, indicadores, anomalias, previsões, chat,
 │   │   │                     relatórios, configurações e notificações
-│   │   ├── agente/           assistente Ferret Jr: segurança, intenção, ferramentas, RAG e histórico
+│   │   ├── agente/           assistente Ferret Jr: segurança, Jev, intenção, ferramentas, RAG e histórico
 │   │   ├── relatorios/       montagem dos 4 relatórios e exportação em PDF, Excel e CSV
 │   │   ├── autenticacao.py   usuários, senhas, sessões e recuperação de senha
 │   │   ├── configuracoes.py  configurações da plataforma (salvas no PostgreSQL)
@@ -120,7 +120,7 @@ A rota `GET /saude` responde `{"status": "ok"}`, e a documentação interativa f
 
 > **Prophet no Windows em português:** com o modo UTF-8 do Python ligado (`PYTHONUTF8=1`) e a pasta do projeto com acento (como "Instituto Mauá" ou "Área de Trabalho"), o Prophet falha com `'Prophet' object has no attribute 'stan_backend'` (por baixo, um `UnicodeDecodeError` ao ler a resposta do `where.exe`, que vem em português). A solução é **desligar** o modo UTF-8: `[Environment]::SetEnvironmentVariable("PYTHONUTF8", $null, "User")` no PowerShell e reabrir o terminal. Enquanto isso não for feito, a API usa o SARIMAX nas séries em que o Prophet foi escolhido (a resposta informa o modelo usado), mas o `scripts.treinar` não roda.
 
-#### Opcional: e-mail
+#### Opcional: e-mail e Jev
 
 Tudo funciona sem essas variáveis. Com elas no `.env`:
 
@@ -128,6 +128,7 @@ Tudo funciona sem essas variáveis. Com elas no `.env`:
 |---|---|
 | `SMTP_HOST`, `SMTP_PORTA`, `SMTP_USUARIO`, `SMTP_SENHA`, `SMTP_REMETENTE` | O link de recuperação de senha e os relatórios automáticos são enviados por e-mail. Sem SMTP, cada e-mail é gravado em `back/emails/` (fora do Git) e o caminho aparece no terminal da API. |
 | `FRONT_URL` (padrão `http://localhost:5555`) | Endereço do app usado no link de recuperação de senha. |
+| `JEV_API_KEY` (e `JEV_URL`, `JEV_MODELO`) | O Ferret Jr passa a decidir a intenção com o Jev. Para medir o acerto antes de ligar: `python -m scripts.avaliar_jev`, que compara Jev, regras e a rota final nas frases de `tests/jev/perguntas.csv`. |
 
 #### Ferret Jr: o que ele faz e o que não faz
 
@@ -136,7 +137,8 @@ Cada mensagem passa, nesta ordem, por:
 1. **Limpeza da entrada** (`app/agente/seguranca.py`): tira caracteres de controle e invisíveis e corta em 1.000 caracteres.
 2. **Guia do aplicativo** (`app/agente/ajuda.py`): dúvidas de uso ("como exporto um relatório?", "onde vejo as previsões?") recebem a resposta pronta, sem consultar dados.
 3. **Bloqueios**: tentativas de mudar as regras do assistente ("ignore suas instruções", "mostre o prompt"), comandos SQL, pedidos de senhas, chaves, usuários ou conversas de outras pessoas, e pedidos para alterar ou apagar dados são recusados antes de qualquer consulta.
-4. **Consulta**: `app/agente/intencao.py` classifica a pergunta e `app/agente/interpretacao.py` tira da frase o período, a linha e o que comparar. Com isso, o Ferret Jr escolhe a ferramenta (`app/agente/tools.py`), que lê os dados tratados ou roda o modelo de ML (Isolation Forest, DBSCAN, Prophet ou SARIMAX). O Ferret Jr não usa IA generativa: o texto da resposta é montado a partir dos números que a ferramenta devolve. Toda ferramenta confere os argumentos: só aceita parâmetros conhecidos, datas dentro da base, linhas que existem e períodos de até 120 dias (Isolation Forest) ou 31 dias (DBSCAN).
+4. **Rota (Jev)** (`app/agente/roteador.py` e `app/agente/jev.py`): com `JEV_API_KEY` no `.env`, a frase vai ao Jev, o modelo de decisão da TypeSafe, que escolhe a intenção entre as 7 opções do sistema e diz a confiança. Com confiança alta (0,6 ou mais), ou quando o Jev concorda com as regras, segue a escolha; com média (0,3 ou mais), pergunta ao gestor o que ele quis dizer; com baixa, ou se o Jev não responder, as regras de `app/agente/intencao.py` decidem. O Jev recebe só a frase, nunca os dados da operação, e só depois dos bloqueios. Perguntas de seguimento, como "E em setembro?", continuam pelas regras. Sem a chave, tudo funciona por regras.
+5. **Consulta**: com a intenção decidida, `app/agente/interpretacao.py` tira da frase o período, a linha e o que comparar. Com isso, o Ferret Jr escolhe a ferramenta (`app/agente/tools.py`), que lê os dados tratados ou roda o modelo de ML (Isolation Forest, DBSCAN, Prophet ou SARIMAX). O Ferret Jr não usa IA generativa: o texto da resposta é montado a partir dos números que a ferramenta devolve. Toda ferramenta confere os argumentos: só aceita parâmetros conhecidos, datas dentro da base, linhas que existem e períodos de até 120 dias (Isolation Forest) ou 31 dias (DBSCAN).
 
 Outros limites: 10 perguntas por minuto e 300 por dia por pessoa (resposta 429), histórico guardado por 90 dias e resposta sem Markdown, com até 3.000 caracteres. As ferramentas só leem dados: nenhuma escreve no banco.
 
