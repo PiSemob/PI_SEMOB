@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 class PontoSerie {
   const PontoSerie(this.rotulo, this.valor);
 
@@ -14,7 +16,7 @@ class ModeloRelatorio {
   });
 
   final String id;
-  final String icone;
+  final IconData icone;
   final String nome;
   final String descricao;
 }
@@ -25,25 +27,25 @@ class DadosExemplo {
   static const List<ModeloRelatorio> modelosRelatorio = <ModeloRelatorio>[
     ModeloRelatorio(
       id: 'executivo',
-      icone: '📊',
+      icone: Icons.insights_outlined,
       nome: 'Relatório Executivo',
       descricao: 'Resumo estratégico para prefeito e gestores',
     ),
     ModeloRelatorio(
       id: 'operacional',
-      icone: '🚌',
+      icone: Icons.directions_bus_outlined,
       nome: 'Relatório Operacional',
       descricao: 'Viagens, frota, quilometragem e cumprimento',
     ),
     ModeloRelatorio(
       id: 'financeiro',
-      icone: '💰',
+      icone: Icons.payments_outlined,
       nome: 'Relatório Financeiro',
       descricao: 'Venda e utilização de créditos, saldo em circulação',
     ),
     ModeloRelatorio(
       id: 'prestacao_contas',
-      icone: '📋',
+      icone: Icons.fact_check_outlined,
       nome: 'Prestação de Contas',
       descricao: 'Relatório regulatório para SEMOB-SCS',
     ),

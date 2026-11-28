@@ -141,7 +141,7 @@ class _RelatoriosPageState extends ConsumerState<RelatoriosPage> {
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  Text(selecionado.icone, style: const TextStyle(fontSize: 26)),
+                  Icon(selecionado.icone, size: 28, color: AppColors.primary),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(
@@ -325,9 +325,9 @@ class _CardModelo extends StatelessWidget {
           ? AppColors.primary.withValues(alpha: 0.06)
           : AppColors.surface,
       borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-      child: InkWell(
+      child: AreaClicavel(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+        selecionado: selecionado,
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.md),
           decoration: BoxDecoration(
@@ -343,7 +343,7 @@ class _CardModelo extends StatelessWidget {
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  Text(modelo.icone, style: const TextStyle(fontSize: 20)),
+                  Icon(modelo.icone, size: 22, color: AppColors.primary),
                   const Spacer(),
                   if (selecionado)
                     Container(
@@ -357,9 +357,9 @@ class _CardModelo extends StatelessWidget {
                             BorderRadius.circular(AppSpacing.radiusPill),
                       ),
                       child: Text(
-                        'SELECIONADO',
+                        'Selecionado',
                         style: AppTextStyles.overline
-                            .copyWith(color: Colors.white, fontSize: 9),
+                            .copyWith(color: Colors.white, letterSpacing: 0),
                       ),
                     ),
                 ],
@@ -389,9 +389,9 @@ class _CardFormato extends StatelessWidget {
     return Material(
       color: AppColors.surfaceMuted,
       borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-      child: InkWell(
+      child: AreaClicavel(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+        rotulo: 'Exportar em ${formato.$1}',
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.md),
           decoration: BoxDecoration(
