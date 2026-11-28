@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'widgets/app_widgets.dart';
 import 'widgets/mapa_municipio.dart';
+import 'widgets/secoes.dart';
 
 int? _int(dynamic v) => v == null ? null : (v as num).round();
 double? _double(dynamic v) => v == null ? null : (v as num).toDouble();
@@ -334,11 +334,10 @@ class ComPainel extends ConsumerWidget {
           data: (Painel p) => builder(context, p),
           loading: () =>
               const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-          error: (Object e, StackTrace _) => Center(
-            child: EmptyState(
-              icone: Icons.error_outline,
-              mensagem: 'Não foi possível ler os dados do painel.\n$e',
-            ),
+          error: (Object e, StackTrace _) => ErroDeCarga(
+            titulo: 'Não consegui ler os dados do painel',
+            mensagem: 'Tente de novo. Se continuar, avise o suporte.',
+            onTentarDeNovo: () => ref.invalidate(painelProvider),
           ),
         );
   }
