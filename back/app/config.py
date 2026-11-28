@@ -23,6 +23,9 @@ class Configuracoes(BaseSettings):
     mongo_url: str = "mongodb://localhost:27017"
     mongo_db: str = "semob"
     jev_api_key: str = ""
+    jev_url: str = "https://api.typesafe.ai/v1/systemone"
+    jev_modelo: str = "jev-latest"
+    jev_timeout: float = 5.0
 
     front_url: str = "http://localhost:5555"
     sessao_horas: int = 12
