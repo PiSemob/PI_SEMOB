@@ -18,10 +18,10 @@ enum PeriodoTipo {
 extension PeriodoTipoLabel on PeriodoTipo {
   String get label => switch (this) {
         PeriodoTipo.hoje => 'Último dia',
-        PeriodoTipo.ultimos7 => 'Últimos 7d',
-        PeriodoTipo.ultimos15 => 'Últimos 15d',
-        PeriodoTipo.ultimos30 => 'Últimos 30d',
-        PeriodoTipo.mesAtual => 'Último mês',
+        PeriodoTipo.ultimos7 => 'Últimos 7 dias',
+        PeriodoTipo.ultimos15 => 'Últimos 15 dias',
+        PeriodoTipo.ultimos30 => 'Últimos 30 dias',
+        PeriodoTipo.mesAtual => 'Mês mais recente',
         PeriodoTipo.personalizado => 'Personalizado',
       };
 }
