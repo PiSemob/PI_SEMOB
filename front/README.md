@@ -64,7 +64,7 @@ cd back
 python -m scripts.exportar_painel
 ```
 
-Rode de novo sempre que entrarem relatórios novos. Os períodos ("Últimos 30d" etc.) contam a partir do último dia com dados, não de hoje.
+Rode de novo sempre que entrarem relatórios novos. Os períodos ("Últimos 30 dias" etc.) contam a partir do último dia com dados, não de hoje.
 
 ## API (previsões e anomalias)
 
@@ -210,3 +210,13 @@ test/
 - `700–1099px` — tablet: 2 colunas
 - `>= 900px` — sidebar fixa de 252px + header
 - `>= 1100px` — desktop: 4 colunas
+- No tablet sem mouse, o botão » abre o menu encolhido.
+
+## Acessibilidade
+
+- **Foco visível:** botões e áreas clicáveis ganham contorno de 2 px ao navegar com Tab. Para um item clicável novo, use `AreaClicavel` (em `app_widgets.dart`), que já traz o contorno e o papel de botão para o leitor de tela.
+- **Campos:** `AppTextField` envia o rótulo ao leitor de tela e aceita `autofillHints` e `textInputAction`.
+- **Contraste:** os textos usam cores com pelo menos 4,5:1 e as bordas dos campos 3:1 sobre os fundos do app. Texto nunca abaixo de 12 px.
+- **Gráficos:** linhas e barras têm o botão "Ver como tabela" e um resumo para o leitor de tela; no mapa de calor, o valor aparece com um toque.
+- **Avisos:** mensagens de erro do login e alterações não salvas são anunciadas pelo leitor de tela.
+- **Título da aba:** muda com a tela (por exemplo, "Operação · Ferret"), e a página declara `lang="pt-BR"`.
