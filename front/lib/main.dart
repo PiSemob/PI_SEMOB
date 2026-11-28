@@ -18,7 +18,7 @@ Future<void> main() async {
   final Sessao? sessao = await restaurarSessao();
   runApp(ProviderScope(
     overrides: <Override>[sessaoInicialProvider.overrideWithValue(sessao)],
-    child: const MobiAiApp(),
+    child: const FerretApp(),
   ));
 }
 
@@ -41,8 +41,8 @@ Future<Sessao?> restaurarSessao() async {
   }
 }
 
-class MobiAiApp extends ConsumerWidget {
-  const MobiAiApp({super.key});
+class FerretApp extends ConsumerWidget {
+  const FerretApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
