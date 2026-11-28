@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 @immutable
 class ConfiguracoesApp {
@@ -24,6 +25,13 @@ class ConfiguracoesApp {
   final bool relatoriosAutomaticos;
   final String emailRelatorios;
 
+  bool igualA(ConfiguracoesApp outra) =>
+      organizacao == outra.organizacao &&
+      cidade == outra.cidade &&
+      alertasAnomalia == outra.alertasAnomalia &&
+      relatoriosAutomaticos == outra.relatoriosAutomaticos &&
+      emailRelatorios == outra.emailRelatorios;
+
   Map<String, dynamic> paraJson() => <String, dynamic>{
         'organizacao': organizacao,
         'cidade': cidade,
@@ -32,3 +40,6 @@ class ConfiguracoesApp {
         'email_relatorios': emailRelatorios,
       };
 }
+
+final StateProvider<bool> configuracoesPendentesProvider =
+    StateProvider<bool>((Ref ref) => false);
