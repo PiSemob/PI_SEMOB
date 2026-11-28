@@ -19,6 +19,7 @@ dependencies = [
     "prophet",
     "holidays",
     "statsmodels==0.14.5",
+    "httpx",
     "fpdf2",
     "openpyxl",
 ]

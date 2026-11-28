@@ -3,7 +3,7 @@ from dataclasses import dataclass, field
 
 from sqlalchemy.engine import Connection
 
-from app.agente import ajuda, intencao, interpretacao, rag, seguranca, tools
+from app.agente import ajuda, intencao, interpretacao, rag, roteador, seguranca, tools
 from app.agente.ferramentas.base import Limites, ler_limites
 from app.texto import normalizar
 
@@ -37,7 +37,7 @@ def responder(mensagem: str, historico: list[dict], conexao: Connection) -> Resp
     limites = ler_limites(conexao)
     if limites is None:
         return Resposta("Ainda não há dados carregados no sistema.", _decisao("consulta", "regras"))
-    return _por_regras(mensagem, historico, limites, conexao)
+    return _consultar(mensagem, historico, limites, conexao)
 
 
 def _ultima_pergunta(historico: list[dict]) -> str | None:
@@ -57,29 +57,40 @@ def _continuacao(mensagem: str, decisao: intencao.Decisao, historico: list[dict]
     return (decisao_anterior, pedido) if pedido else None
 
 
-def _por_regras(mensagem: str, historico: list[dict], limites: Limites, conexao: Connection) -> Resposta:
-    decisao = intencao.decidir(mensagem)
-    continuacao = _continuacao(mensagem, decisao, historico, limites)
+def _resposta_direta(rota: roteador.Rota, contexto: dict) -> Resposta | None:
+    opcao = rota.decisao.opcao
+    if rota.esclarecer:
+        return Resposta(roteador.ESCLARECIMENTOS[opcao],
+                        _decisao(opcao, rota.origem, esclarecimento=True, **contexto))
+    texto = {"fora_do_escopo": ajuda.FORA_DO_ESCOPO, "conversa": ajuda.CAPACIDADES}.get(opcao)
+    return Resposta(texto, _decisao(opcao, rota.origem, **contexto)) if texto else None
+
+
+def _consultar(mensagem: str, historico: list[dict], limites: Limites, conexao: Connection) -> Resposta:
+    rota = roteador.decidir(mensagem)
+    continuacao = _continuacao(mensagem, rota.decisao, historico, limites)
     if continuacao:
-        decisao, pedido = continuacao
-    elif decisao.opcao == "fora_do_escopo":
-        return Resposta(ajuda.FORA_DO_ESCOPO, _decisao(decisao.opcao, "regras"))
-    elif decisao.opcao == "conversa":
-        return Resposta(ajuda.CAPACIDADES, _decisao(decisao.opcao, "regras"))
+        (decisao, pedido), origem = continuacao, "regras"
     else:
+        decisao, origem, pedido = rota.decisao, rota.origem, None
+    contexto = {"confianca": decisao.confianca, **({"aviso": rota.aviso} if rota.aviso else {})}
+    if pedido is None:
+        direta = _resposta_direta(rota, contexto)
+        if direta:
+            return direta
         pedido = interpretacao.interpretar(decisao.opcao, mensagem, limites.primeiro, limites.ultimo)
 
     if pedido.ferramenta == "viagens_atipicas" and not pedido.argumentos.get("linha"):
         return Resposta(
             "Para procurar viagens atípicas, preciso saber a linha. Exemplo: "
             "\"Tem viagem estranha na linha 04 em agosto?\"",
-            _decisao(decisao.opcao, "regras"),
+            _decisao(decisao.opcao, origem, **contexto),
         )
     try:
         resultado = tools.executar(pedido.ferramenta, pedido.argumentos, conexao, limites)
     except ValueError as erro:
         return Resposta(f"Não consegui atender esse pedido: {erro}",
-                        _decisao(decisao.opcao, "regras", [pedido.ferramenta]))
+                        _decisao(decisao.opcao, origem, [pedido.ferramenta], **contexto))
 
     texto = f"{resultado.texto} {pedido.observacao}".strip()
     if not pedido.periodo_explicito:
@@ -91,6 +102,6 @@ def _por_regras(mensagem: str, historico: list[dict], limites: Limites, conexao:
         if documentos.dados["trechos"]:
             texto += f" {documentos.texto}"
             dados.append(documentos.tela)
-    return Resposta(texto, _decisao(decisao.opcao, "regras", [pedido.ferramenta], argumentos=pedido.argumentos),
-                    dados)
+    return Resposta(texto, _decisao(decisao.opcao, origem, [pedido.ferramenta], argumentos=pedido.argumentos,
+                                    **contexto), dados)
 
