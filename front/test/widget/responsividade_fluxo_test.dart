@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobi_ai/features/dados/widgets/fluxo_processamento.dart';
+import 'package:ferret/features/dados/widgets/fluxo_processamento.dart';
 
 void main() {
   testWidgets(

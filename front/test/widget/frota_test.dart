@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:mobi_ai/features/operacao/widgets/aba_frota.dart';
-import 'package:mobi_ai/shared/painel.dart';
-import 'package:mobi_ai/shared/widgets/app_widgets.dart';
+import 'package:ferret/features/operacao/widgets/aba_frota.dart';
+import 'package:ferret/shared/painel.dart';
+import 'package:ferret/shared/widgets/app_widgets.dart';
 
 import '../apoio/painel_teste.dart';
 
@@ -27,7 +27,8 @@ void main() {
   }
 
   Future<void> escolherLinha(WidgetTester tester, String codigo) async {
-    final Finder tag = find.widgetWithText(TagFiltro, codigo);
+    final Finder tag = find.byWidgetPredicate(
+        (Widget w) => w is TagFiltro && w.texto.startsWith('$codigo ·'));
     await tester.ensureVisible(tag);
     await tester.tap(tag);
     await tester.pumpAndSettle();

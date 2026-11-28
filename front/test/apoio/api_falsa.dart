@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
-import 'package:mobi_ai/core/api/api_client.dart';
-import 'package:mobi_ai/core/autenticacao/servico_autenticacao.dart';
-import 'package:mobi_ai/core/autenticacao/sessao.dart';
+import 'package:ferret/core/api/api_client.dart';
+import 'package:ferret/core/autenticacao/servico_autenticacao.dart';
+import 'package:ferret/core/autenticacao/sessao.dart';
 
 const Sessao sessaoDeTeste = Sessao(
     email: 'ana@semob.sp.gov.br', nome: 'Ana Souza', token: 'tk', admin: true);

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobi_ai/core/api/api_client.dart';
-import 'package:mobi_ai/core/autenticacao/sessao.dart';
-import 'package:mobi_ai/features/login/pages/redefinir_senha_page.dart';
-import 'package:mobi_ai/features/usuarios/pages/usuarios_page.dart';
-import 'package:mobi_ai/shared/painel.dart';
-import 'package:mobi_ai/shared/widgets/app_shell.dart';
+import 'package:ferret/core/api/api_client.dart';
+import 'package:ferret/core/autenticacao/sessao.dart';
+import 'package:ferret/features/login/pages/redefinir_senha_page.dart';
+import 'package:ferret/features/usuarios/pages/usuarios_page.dart';
+import 'package:ferret/shared/painel.dart';
+import 'package:ferret/shared/widgets/app_shell.dart';
 
 import '../apoio/api_falsa.dart';
 import '../apoio/painel_teste.dart';
@@ -128,5 +128,22 @@ void main() {
         .pumpWidget(app(const RedefinirSenhaPage(token: '', convite: true)));
     await tester.pump();
     expect(find.textContaining('Peça ao administrador'), findsOneWidget);
+  });
+
+  testWidgets('Busca e filtro reduzem a lista de usuários',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(app(const UsuariosPage()));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).at(2), 'bruno');
+    await tester.pumpAndSettle();
+    expect(find.text('Bruno Lima'), findsOneWidget);
+    expect(find.text('Você'), findsNothing);
+
+    await tester.enterText(find.byType(TextField).at(2), '');
+    await tester.tap(find.text('Administradores'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bruno Lima'), findsNothing);
+    expect(find.text('Você'), findsOneWidget);
   });
 }

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobi_ai/core/api/api_client.dart';
-import 'package:mobi_ai/features/operacao/widgets/aba_demanda.dart';
-import 'package:mobi_ai/shared/painel.dart';
+import 'package:ferret/core/api/api_client.dart';
+import 'package:ferret/features/operacao/widgets/aba_demanda.dart';
+import 'package:ferret/shared/painel.dart';
 
 import '../apoio/painel_teste.dart';
 
