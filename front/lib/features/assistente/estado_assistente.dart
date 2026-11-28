@@ -192,11 +192,9 @@ class AssistenteNotifier extends Notifier<EstadoAssistente> {
     final List<Conversa> restantes =
         state.conversas.where((Conversa c) => c.id != id).toList();
     if (restantes.isEmpty) restantes.add(_nova());
-    state = state.copyWith(
-      conversas: restantes,
-      selecionadaId:
-          state.selecionadaId == id ? restantes.first.id : state.selecionadaId,
-    );
+    final bool eraAAtual = state.selecionadaId == id;
+    state = state.copyWith(conversas: restantes);
+    if (eraAAtual) await selecionar(restantes.first.id);
   }
 
   Future<void> enviar(String texto) async {
