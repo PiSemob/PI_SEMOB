@@ -57,8 +57,7 @@ class MapaCalor extends StatelessWidget {
                         width: celula,
                         child: (rotuloColuna?.call(j) ?? true)
                             ? Text(colunas[j],
-                                style: AppTextStyles.caption
-                                    .copyWith(fontSize: 10.5),
+                                style: AppTextStyles.caption,
                                 overflow: TextOverflow.visible,
                                 softWrap: false)
                             : null,
@@ -76,6 +75,7 @@ class MapaCalor extends StatelessWidget {
                       for (int j = 0; j < colunas.length; j++)
                         Tooltip(
                           message: descrever(i, j, valores[i][j]),
+                          triggerMode: TooltipTriggerMode.tap,
                           child: Container(
                             width: celula - 1,
                             height: 23,

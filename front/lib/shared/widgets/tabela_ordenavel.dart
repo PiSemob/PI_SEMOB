@@ -25,12 +25,14 @@ class TabelaOrdenavel<T> extends StatefulWidget {
     required this.colunas,
     this.ordenarPor = 0,
     this.crescente = true,
+    this.porPagina,
   });
 
   final List<T> itens;
   final List<ColunaTabela<T>> colunas;
   final int ordenarPor;
   final bool crescente;
+  final int? porPagina;
 
   @override
   State<TabelaOrdenavel<T>> createState() => _TabelaOrdenavelState<T>();
@@ -39,6 +41,13 @@ class TabelaOrdenavel<T> extends StatefulWidget {
 class _TabelaOrdenavelState<T> extends State<TabelaOrdenavel<T>> {
   late int _coluna = widget.ordenarPor;
   late bool _crescente = widget.crescente;
+  int _pagina = 0;
+
+  @override
+  void didUpdateWidget(TabelaOrdenavel<T> anterior) {
+    super.didUpdateWidget(anterior);
+    if (anterior.itens.length != widget.itens.length) _pagina = 0;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +56,48 @@ class _TabelaOrdenavelState<T> extends State<TabelaOrdenavel<T>> {
         final int r = criterio.valor(a).compareTo(criterio.valor(b));
         return _crescente ? r : -r;
       });
+    final int? tamanho = widget.porPagina;
+    if (tamanho == null || ordenados.length <= tamanho) {
+      return _tabela(ordenados);
+    }
+    final int paginas = (ordenados.length / tamanho).ceil();
+    final int pagina = _pagina.clamp(0, paginas - 1);
+    final int inicio = pagina * tamanho;
+    final int fim = (inicio + tamanho).clamp(0, ordenados.length);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        _tabela(ordenados.sublist(inicio, fim)),
+        const SizedBox(height: AppSpacing.sm),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: <Widget>[
+            Text(
+              '${inicio + 1}–$fim de ${ordenados.length}',
+              style: AppTextStyles.caption,
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            IconButton(
+              tooltip: 'Página anterior',
+              icon: const Icon(Icons.chevron_left),
+              onPressed: pagina == 0
+                  ? null
+                  : () => setState(() => _pagina = pagina - 1),
+            ),
+            IconButton(
+              tooltip: 'Próxima página',
+              icon: const Icon(Icons.chevron_right),
+              onPressed: pagina >= paginas - 1
+                  ? null
+                  : () => setState(() => _pagina = pagina + 1),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 
+  Widget _tabela(List<T> ordenados) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: DataTable(
@@ -63,6 +113,7 @@ class _TabelaOrdenavelState<T> extends State<TabelaOrdenavel<T>> {
               onSort: (int coluna, bool crescente) => setState(() {
                 _coluna = coluna;
                 _crescente = crescente;
+                _pagina = 0;
               }),
             ),
         ],
