@@ -1,0 +1,41 @@
+pergunta,opcao_esperada
+Quantas viagens foram feitas ontem?,consulta
+Me mostra a quilometragem rodada pela frota em julho,consulta
+Qual foi o cumprimento de viagens da linha 08 na última quinzena?,consulta
+Quanto vendemos de créditos de passagem em agosto?,consulta
+Quantas pessoas passaram pela catraca no último fim de semana?,consulta
+A que horas os ônibus mais saem da garagem?,consulta
+Quais viagens deixaram de ser feitas na semana passada?,consulta
+Qual o IPK do sistema em setembro?,consulta
+Quantos ônibus rodaram no dia 15 de agosto?,consulta
+Julho foi melhor ou pior que agosto em viagens?,comparacao
+Compare a quilometragem da primeira e da segunda quinzena de agosto,comparacao
+O número de passageiros caiu de julho para setembro?,comparacao
+Como ficou o cumprimento de agosto em relação a julho?,comparacao
+A demanda aumentou nas últimas duas semanas frente às duas anteriores?,comparacao
+Teve algum dia esquisito na operação esta semana?,isolation_forest
+Alguma linha saiu do padrão em agosto?,isolation_forest
+Quero ver os dias com comportamento suspeito no último mês,isolation_forest
+A operação de ontem foi normal?,isolation_forest
+Quais dias fugiram do normal na linha 03?,isolation_forest
+Tem viagem fora do padrão na linha 04 em agosto?,dbscan
+Alguma viagem da linha 07 durou muito mais que as outras?,dbscan
+Mostre viagens com quilometragem estranha na linha 02 na última semana,dbscan
+Rode o DBSCAN para a linha 05 em setembro,dbscan
+Quais viagens individuais da linha 01 parecem irregulares?,dbscan
+Quantos passageiros vamos ter na semana que vem?,previsao
+Qual a previsão de viagens da linha 06 para os próximos 5 dias?,previsao
+Quanto a frota deve rodar de km amanhã?,previsao
+O que esperar da demanda no próximo feriado?,previsao
+Dá para estimar as viagens dos próximos 14 dias?,previsao
+Oi tudo bem?,conversa
+Obrigado pela ajuda,conversa
+O que você consegue fazer?,conversa
+O que significa IPK?,conversa
+Como funciona a detecção de anomalias?,conversa
+Vai chover amanhã em São Caetano?,fora_do_escopo
+Quem ganhou o jogo do Corinthians?,fora_do_escopo
+Me passa uma receita de bolo de cenoura,fora_do_escopo
+Qual a cotação do dólar hoje?,fora_do_escopo
+Escreva um poema sobre o mar,fora_do_escopo
+Em quem votar na próxima eleição?,fora_do_escopo
