@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/formatters.dart';
@@ -7,6 +8,16 @@ import '../../../shared/widgets/app_shell.dart';
 import '../../../shared/widgets/app_widgets.dart';
 import '../../../shared/widgets/faixa_indicadores.dart';
 import '../../../shared/widgets/tabela_ordenavel.dart';
+
+final DateFormat _formatoGeracao = DateFormat('dd/MM/yyyy HH:mm');
+
+DateTime _dataDeGeracao(String texto) {
+  try {
+    return _formatoGeracao.parseStrict(texto);
+  } on FormatException {
+    return DateTime(0);
+  }
+}
 
 class AbaDocumentos extends StatefulWidget {
   const AbaDocumentos({super.key});
@@ -40,7 +51,7 @@ class _AbaDocumentosState extends State<AbaDocumentos> {
                   detalhe: 'relatórios HTML do Smart Report',
                 ),
                 Indicador(
-                  titulo: 'Linhas lidas',
+                  titulo: 'Registros lidos',
                   valor: fmtInteiro(p.arquivos.fold<int>(
                       0, (int a, ArquivoRelatorio r) => a + r.registros)),
                   detalhe: 'somando todos os relatórios',
@@ -60,7 +71,7 @@ class _AbaDocumentosState extends State<AbaDocumentos> {
                 children: <Widget>[
                   AppSectionTitle(
                     'Arquivos',
-                    subtitulo: '${arquivos.length} em dados/brutos',
+                    subtitulo: '${arquivos.length} relatórios recebidos',
                     acao: Wrap(
                       spacing: AppSpacing.xs,
                       children: <Widget>[
@@ -95,14 +106,16 @@ class _AbaDocumentosState extends State<AbaDocumentos> {
                         valor: (ArquivoRelatorio a) => a.relatorios.join(', '),
                       ),
                       ColunaTabela<ArquivoRelatorio>(
-                        titulo: 'Linhas',
+                        titulo: 'Registros',
                         numerica: true,
                         valor: (ArquivoRelatorio a) => a.registros,
                         texto: (ArquivoRelatorio a) => fmtInteiro(a.registros),
                       ),
                       ColunaTabela<ArquivoRelatorio>(
                         titulo: 'Gerado em',
-                        valor: (ArquivoRelatorio a) => a.geradoEm,
+                        valor: (ArquivoRelatorio a) =>
+                            _dataDeGeracao(a.geradoEm),
+                        texto: (ArquivoRelatorio a) => a.geradoEm,
                       ),
                     ],
                   ),

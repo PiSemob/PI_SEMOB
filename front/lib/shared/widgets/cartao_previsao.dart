@@ -78,7 +78,8 @@ class _Conteudo extends StatelessWidget {
   Widget build(BuildContext context) {
     final List<DiaPrevisto> dias = previsao.dias;
     if (dias.isEmpty) {
-      return const EmptyState(mensagem: 'A API não devolveu dias de previsão.');
+      return const EmptyState(
+          mensagem: 'Ainda não há previsão para esta série. Tente mais tarde.');
     }
 
     return Column(

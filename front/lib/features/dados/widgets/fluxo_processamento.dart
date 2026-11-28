@@ -27,7 +27,7 @@ class FluxoProcessamento extends StatelessWidget {
           const AppSectionTitle(
             'Do dado bruto ao indicador',
             subtitulo:
-                'O mesmo ETL do back gera os dados que estas telas mostram',
+                'As etapas que levam os relatórios do Smart Report até os números destas telas',
           ),
           if (vertical)
             Column(
