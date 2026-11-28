@@ -56,7 +56,10 @@ class _RecuperarSenhaPageState extends ConsumerState<RecuperarSenhaPage> {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutAcesso(child: _enviado ? _confirmacao() : _formulario());
+    return LayoutAcesso(
+      tituloDaAba: 'Recuperar senha · Ferret',
+      child: _enviado ? _confirmacao() : _formulario(),
+    );
   }
 
   Widget _formulario() {
@@ -78,6 +81,8 @@ class _RecuperarSenhaPageState extends ConsumerState<RecuperarSenhaPage> {
             hint: 'gestor@semob.gov.br',
             icone: Icons.mail_outline,
             keyboardType: TextInputType.emailAddress,
+            autofillHints: const <String>[AutofillHints.email],
+            textInputAction: TextInputAction.send,
             validator: validarEmail,
             onSubmitted: (_) => _enviar(),
           ),

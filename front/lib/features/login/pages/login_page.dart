@@ -7,6 +7,7 @@ import '../../../core/autenticacao/sessao.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_widgets.dart';
 import '../widgets/layout_acesso.dart';
+import 'redefinir_senha_page.dart';
 
 String? validarEmail(String? v) =>
     (v == null || !v.contains('@')) ? 'Informe um e-mail válido' : null;
@@ -70,71 +71,87 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return LayoutAcesso(
-      child: Form(
-        key: _formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            const CabecalhoAcesso(
-              titulo: 'Entrar no Ferret',
-              texto: 'Use seu e-mail institucional SEMOB-SCS.',
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            AppTextField(
-              label: 'E-mail institucional',
-              controller: _email,
-              hint: 'gestor@semob.gov.br',
-              icone: Icons.mail_outline,
-              keyboardType: TextInputType.emailAddress,
-              validator: validarEmail,
-            ),
-            const SizedBox(height: AppSpacing.md + 4),
-            AppTextField(
-              label: 'Senha',
-              controller: _senha,
-              hint: '••••••••',
-              icone: Icons.lock_outline,
-              obscure: true,
-              onSubmitted: (_) => _entrar(),
-              validator: (String? v) =>
-                  (v == null || v.length < 4) ? 'Mínimo de 4 caracteres' : null,
-            ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: _esqueciSenha,
-                child: const Text('Esqueci minha senha'),
+      tituloDaAba: 'Entrar · Ferret',
+      child: AutofillGroup(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              const CabecalhoAcesso(
+                titulo: 'Entrar no Ferret',
+                texto: 'Use seu e-mail institucional SEMOB-SCS.',
               ),
-            ),
-            if (_erro != null) ...<Widget>[
-              AvisoAcesso(
-                titulo: 'Não entrou.',
-                texto: _erro!,
-                icone: Icons.error_outline,
-                cor: AppColors.danger,
+              const SizedBox(height: AppSpacing.xl),
+              AppTextField(
+                label: 'E-mail institucional',
+                controller: _email,
+                hint: 'gestor@semob.gov.br',
+                icone: Icons.mail_outline,
+                keyboardType: TextInputType.emailAddress,
+                autofillHints: const <String>[
+                  AutofillHints.username,
+                  AutofillHints.email,
+                ],
+                textInputAction: TextInputAction.next,
+                validator: validarEmail,
               ),
-              const SizedBox(height: AppSpacing.md),
-            ] else if (ref.read(sessaoProvider.notifier).expirada) ...<Widget>[
-              const AvisoAcesso(
-                titulo: 'Sessão encerrada.',
-                texto: 'Sua sessão expirou. Entre de novo para continuar.',
+              const SizedBox(height: AppSpacing.md + 4),
+              AppTextField(
+                label: 'Senha',
+                controller: _senha,
+                hint: '••••••••',
+                icone: Icons.lock_outline,
+                obscure: true,
+                autofillHints: const <String>[AutofillHints.password],
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _entrar(),
+                validator: (String? v) =>
+                    (v == null || v.length < tamanhoMinimoSenha)
+                        ? 'Mínimo de $tamanhoMinimoSenha caracteres'
+                        : null,
               ),
-              const SizedBox(height: AppSpacing.md),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: _esqueciSenha,
+                  child: const Text('Esqueci minha senha'),
+                ),
+              ),
+              if (_erro != null) ...<Widget>[
+                AvisoAcesso(
+                  titulo: 'Não entrou.',
+                  texto: _erro!,
+                  icone: Icons.error_outline,
+                  cor: AppColors.danger,
+                ),
+                const SizedBox(height: AppSpacing.md),
+              ] else if (ref
+                  .read(sessaoProvider.notifier)
+                  .expirada) ...<Widget>[
+                const AvisoAcesso(
+                  titulo: 'Sessão encerrada.',
+                  texto: 'Sua sessão expirou. Entre de novo para continuar.',
+                ),
+                const SizedBox(height: AppSpacing.md),
+              ],
+              const SizedBox(height: AppSpacing.sm),
+              AppButton(
+                  label: 'Entrar', onPressed: _entrar, carregando: _entrando),
+              if (ref
+                  .watch(servicoAutenticacaoProvider)
+                  .demonstracao) ...<Widget>[
+                const SizedBox(height: AppSpacing.lg),
+                const AvisoAcesso(
+                  titulo: 'Modo demonstração.',
+                  texto:
+                      'Qualquer e-mail válido e qualquer senha com pelo menos '
+                      '$tamanhoMinimoSenha caracteres dão acesso ao painel.',
+                ),
+              ],
             ],
-            const SizedBox(height: AppSpacing.sm),
-            AppButton(
-                label: 'Entrar', onPressed: _entrar, carregando: _entrando),
-            if (ref
-                .watch(servicoAutenticacaoProvider)
-                .demonstracao) ...<Widget>[
-              const SizedBox(height: AppSpacing.lg),
-              const AvisoAcesso(
-                titulo: 'Modo demonstração.',
-                texto: 'Qualquer e-mail e senha dão acesso ao painel.',
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );

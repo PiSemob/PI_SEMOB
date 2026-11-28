@@ -7,30 +7,40 @@ import '../../../shared/widgets/app_widgets.dart';
 import '../../../shared/widgets/mapa_municipio.dart';
 
 class LayoutAcesso extends StatelessWidget {
-  const LayoutAcesso({super.key, required this.child});
+  const LayoutAcesso({
+    super.key,
+    required this.child,
+    this.tituloDaAba = 'Acesso · Ferret',
+  });
 
   final Widget child;
+  final String tituloDaAba;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.fundoLogin,
-      body: FundoMarca(
-        child: SafeArea(
-          child: LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints c) {
-              final bool largo = c.maxWidth >= 900;
-              final Widget cartao = _Cartao(mostrarMarca: !largo, child: child);
+    return Title(
+      title: tituloDaAba,
+      color: AppColors.primary,
+      child: Scaffold(
+        backgroundColor: AppColors.fundoLogin,
+        body: FundoMarca(
+          child: SafeArea(
+            child: LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints c) {
+                final bool largo = c.maxWidth >= 900;
+                final Widget cartao =
+                    _Cartao(mostrarMarca: !largo, child: child);
 
-              if (!largo) return cartao;
+                if (!largo) return cartao;
 
-              return Row(
-                children: <Widget>[
-                  const Expanded(flex: 3, child: _PainelMarca()),
-                  Expanded(flex: 2, child: cartao),
-                ],
-              );
-            },
+                return Row(
+                  children: <Widget>[
+                    const Expanded(flex: 3, child: _PainelMarca()),
+                    Expanded(flex: 2, child: cartao),
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -84,36 +94,40 @@ class AvisoAcesso extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Icon(icone, size: 18, color: cor),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text.rich(
-              TextSpan(
-                children: <InlineSpan>[
-                  TextSpan(
-                    text: '$titulo ',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceMuted,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Icon(icone, size: 18, color: cor),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text.rich(
+                TextSpan(
+                  children: <InlineSpan>[
+                    TextSpan(
+                      text: '$titulo ',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
-                  ),
-                  TextSpan(text: texto),
-                ],
+                    TextSpan(text: texto),
+                  ],
+                ),
+                style: AppTextStyles.caption,
               ),
-              style: AppTextStyles.caption,
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
