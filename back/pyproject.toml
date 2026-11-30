@@ -22,6 +22,8 @@ dependencies = [
     "httpx",
     "fpdf2",
     "openpyxl",
+    "fastembed",
+    "pypdf",
 ]
 
 
