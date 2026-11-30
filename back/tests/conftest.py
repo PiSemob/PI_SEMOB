@@ -54,6 +54,13 @@ def pytest_collection_modifyitems(items):
         item.add_marker(_MARCA_POR_PASTA.get(pasta, "unidade"))
 
 
+@pytest.fixture(autouse=True)
+def sem_servicos_externos(monkeypatch):
+    monkeypatch.setattr(config, "jev_api_key", "")
+    monkeypatch.setattr(config, "llm_api_key", "")
+    monkeypatch.setattr(config, "llm_redacao", False)
+
+
 @pytest.fixture(scope="session")
 def limpas() -> dict[str, pd.DataFrame]:
     """Lê os 44 arquivos e limpa tudo em memória, uma vez só para a sessão inteira."""

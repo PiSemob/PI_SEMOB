@@ -11,17 +11,21 @@ INSTRUCOES = (
 CRITERIOS = {
     "consulta": (
         "Pede um número já registrado da operação: viagens, quilometragem, passageiros, créditos, cumprimento, "
-        "horário de pico ou viagens não realizadas, de um período ou de uma linha."
+        "IPK e outros indicadores, veículos (ônibus, carros) em operação, horário de pico ou viagens não "
+        "realizadas, de um período ou de uma linha."
     ),
     "comparacao": (
         "Quer comparar dois períodos ou saber se um indicador cresceu, caiu, melhorou ou piorou de um período "
         "para outro."
     ),
     "isolation_forest": (
-        "Quer saber se algum dia ou alguma linha teve operação fora do normal, estranha ou suspeita, sem falar "
-        "de viagens individuais."
+        "Quer saber se algum dia ou alguma linha teve operação fora do normal, estranha ou suspeita. O foco é o "
+        "dia ou a linha como um todo, não as viagens."
     ),
-    "dbscan": "Quer encontrar viagens individuais estranhas ou fora do padrão dentro de uma linha.",
+    "dbscan": (
+        "Quer encontrar viagens estranhas, demoradas ou com quilometragem fora do padrão dentro de uma linha. "
+        "O foco é a viagem: se a mensagem fala de viagem ou viagens de uma linha fora do normal, é esta opção."
+    ),
     "previsao": "Quer saber quanto esperar no futuro: amanhã, na próxima semana ou nos próximos dias.",
     "conversa": (
         "Cumprimenta, agradece, pergunta o que o assistente faz ou pede a explicação de um conceito, sem pedir "

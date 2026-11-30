@@ -1,0 +1,34 @@
+pergunta,categoria,opcao_esperada
+Quantas vezes os ônibus da linha 04 saíram em agosto?,sinonimo,consulta
+Quanto a frota andou no mês passado?,sinonimo,consulta
+Quanta gente usou o ônibus semana passada?,sinonimo,consulta
+Quantos carros estavam na rua ontem?,sinonimo,consulta
+Agosto foi melhor que julho?,sinonimo,comparacao
+Teve mais gente andando de ônibus em setembro do que em agosto?,sinonimo,comparacao
+A linha 03 rodou menos esse mês do que no anterior?,sinonimo,comparacao
+Aconteceu alguma coisa esquisita na operação ontem?,sinonimo,isolation_forest
+Algum dia a operação ficou bagunçada em agosto?,sinonimo,isolation_forest
+Teve algum dia muito diferente dos outros na semana?,sinonimo,isolation_forest
+Alguma viagem da linha 02 demorou demais?,sinonimo,dbscan
+Tem viagem da linha 05 com quilometragem esquisita?,sinonimo,dbscan
+Quanta gente vai pegar ônibus amanhã?,sinonimo,previsao
+Quantas viagens a linha 06 deve fazer nos próximos dias?,sinonimo,previsao
+Bom dia!,sinonimo,conversa
+Pra que serve esse sistema?,sinonimo,conversa
+Quem vai ganhar a eleição?,sinonimo,fora_do_escopo
+Me conta uma piada,sinonimo,fora_do_escopo
+Quantas viajens a linha 04 fez em agoso?,digitacao,consulta
+Qantos pasageiros tivemos na ultima semana?,digitacao,consulta
+Quilometragen da frota em julio,digitacao,consulta
+Compara julho com agosto,digitacao,comparacao
+Os passageros cresseram em setembro?,digitacao,comparacao
+Tem algo estranio na operassao hoje?,digitacao,isolation_forest
+Algum dia fora do padrao em agsto?,digitacao,isolation_forest
+Tem viajem estranha na linha 04?,digitacao,dbscan
+Viagens atipcas da linha 10,digitacao,dbscan
+Previsao de viajens da linha 14 semana q vem,digitacao,previsao
+Quantos pasageiros vamos ter amanha?,digitacao,previsao
+O q e IPK?,digitacao,conversa
+Obrigadu pela ajuda,digitacao,conversa
+Receita de bolu de cenora,digitacao,fora_do_escopo
+Cotassão do dolar hoje,digitacao,fora_do_escopo

@@ -2,9 +2,10 @@ from datetime import date
 
 import pytest
 
-from app.agente import jev, orquestrador, roteador, tools
+from app.agente import jev, llm, orquestrador, rag, roteador, tools
 from app.agente.ferramentas.base import Limites, Resultado
 from app.agente.intencao import Decisao
+from app.config import config
 
 LIMITES = Limites(date(2026, 7, 1), date(2026, 9, 14), ("03", "04", "08"))
 
@@ -131,3 +132,77 @@ def test_seguimento_continua_valendo_com_o_jev(executadas, jev_decide):
                  {"papel": "assistente", "texto": "..."}]
     orquestrador.responder("E em setembro?", historico, None)
     assert executadas == [("viagens_por_linha", {"inicio": "2026-09-01", "fim": "2026-09-14"})]
+
+
+@pytest.fixture
+def anomalia_com_normas(monkeypatch, executadas):
+    def executar(nome, argumentos, conexao, limites):
+        executadas.append((nome, argumentos))
+        if nome == "buscar_documentos":
+            trecho = {"documento": "r.md", "fonte": "Remuneração, Art. 14", "texto": "Viagem não feita é descontada."}
+            return Resultado(nome, {"trechos": [trecho]}, "O que dizem as normas: Remuneração, Art. 14.",
+                             {"titulo": "normas"})
+        dados = {"quantidade": 1, "anomalias": [{"destaque": "nr_viagens: 3.1 desvios abaixo do normal"}]}
+        return Resultado(nome, dados, "O Isolation Forest apontou 1 dia atípico.", {"titulo": "dias"})
+
+    monkeypatch.setattr(tools, "executar", executar)
+    monkeypatch.setattr(rag, "tem_documentos", lambda: True)
+    return executadas
+
+
+def test_anomalia_busca_a_norma_pelo_que_destoou(anomalia_com_normas):
+    resposta = orquestrador.responder("Teve algum dia atípico em agosto?", [], None)
+    nome, argumentos = anomalia_com_normas[1]
+    assert nome == "buscar_documentos"
+    assert "não realizadas" in argumentos["consulta"]
+    assert "Art. 14" in resposta.texto
+    assert resposta.decisao["redacao"] == "codigo"
+
+
+def test_com_llm_a_resposta_e_redigida_por_ela(monkeypatch, anomalia_com_normas):
+    recebidos = []
+
+    def redigir(mensagem, texto, trechos):
+        recebidos.append((texto, trechos))
+        return "Houve 1 dia atípico (Remuneração, Art. 14)."
+
+    monkeypatch.setattr(llm, "disponivel", lambda: True)
+    monkeypatch.setattr(config, "llm_redacao", True)
+    monkeypatch.setattr(llm, "interpretar", lambda mensagem: llm.Leitura(Decisao("isolation_forest", 0.9), None))
+    monkeypatch.setattr(llm, "redigir", redigir)
+    resposta = orquestrador.responder("Teve algum dia atípico em agosto?", [], None)
+    assert resposta.texto == "Houve 1 dia atípico (Remuneração, Art. 14). O que dizem as normas: Remuneração, Art. 14."
+    assert (resposta.decisao["redacao"], resposta.decisao["origem"]) == ("llm", "llm")
+    texto_para_a_llm, trechos = recebidos[0]
+    assert "O que dizem as normas" not in texto_para_a_llm
+    assert trechos[0]["fonte"] == "Remuneração, Art. 14"
+
+
+def test_redacao_descartada_volta_ao_texto_do_codigo(monkeypatch, executadas):
+    def redigir(mensagem, texto, trechos):
+        raise llm.LLMIndisponivel("Resposta da LLM descartada: números que não estavam no resultado: 7.")
+
+    monkeypatch.setattr(llm, "disponivel", lambda: True)
+    monkeypatch.setattr(config, "llm_redacao", True)
+    monkeypatch.setattr(llm, "interpretar", lambda mensagem: llm.Leitura(Decisao("consulta", 0.9), None))
+    monkeypatch.setattr(llm, "redigir", redigir)
+    resposta = orquestrador.responder("Qual linha fez mais viagens em agosto?", [], None)
+    assert resposta.texto == "texto de viagens_por_linha com 5.848 viagens."
+    assert resposta.decisao["redacao"] == "codigo"
+
+
+def test_redacao_desligada_nem_chama_a_llm(monkeypatch, executadas):
+    monkeypatch.setattr(llm, "disponivel", lambda: True)
+    monkeypatch.setattr(llm, "interpretar", lambda mensagem: llm.Leitura(Decisao("consulta", 0.9), None))
+    monkeypatch.setattr(llm, "redigir", lambda *a: pytest.fail("LLM_REDACAO=false não devia chamar a redação"))
+    resposta = orquestrador.responder("Qual linha fez mais viagens em agosto?", [], None)
+    assert resposta.decisao["redacao"] == "codigo"
+
+
+def test_mensagem_corrigida_pela_llm_e_a_que_vai_para_a_extracao(monkeypatch, executadas):
+    corrigida = "Qual linha fez mais viagens em agosto?"
+    monkeypatch.setattr(llm, "disponivel", lambda: True)
+    monkeypatch.setattr(llm, "interpretar", lambda mensagem: llm.Leitura(Decisao("consulta", 0.9), corrigida))
+    resposta = orquestrador.responder("Ql linhaa fez + viajens em agsto??", [], None)
+    assert executadas == [("viagens_por_linha", {"inicio": "2026-08-01", "fim": "2026-08-31"})]
+    assert resposta.decisao["mensagem_interpretada"] == corrigida

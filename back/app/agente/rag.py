@@ -13,4 +13,4 @@ def tem_documentos() -> bool:
 
 
 def buscar(consulta: str, quantos: int = 3) -> list[dict]:
-    return [{"documento": t.documento, "texto": t.texto} for t in _indice().buscar(consulta, quantos)]
+    return [{"documento": t.documento, "fonte": t.fonte, "texto": t.texto} for t in _indice().buscar(consulta, quantos)]

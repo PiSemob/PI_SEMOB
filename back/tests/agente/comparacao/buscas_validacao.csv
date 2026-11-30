@@ -1,0 +1,36 @@
+consulta,categoria,documento_esperado
+prazo de defesa do auto de infração,exata,fiscalizacao.md
+alteração de itinerário autorizada pela SEMOB,exata,itinerario.md
+quadro de horários afixado no veículo,exata,informacao.md
+elevador para pessoas com deficiência,exata,acessibilidade.md
+idade média da frota,exata,frota.md
+o fiscal pode entrar na garagem?,sinonimo,fiscalizacao.md
+quantos dias a empresa tem para recorrer da multa,sinonimo,fiscalizacao.md
+o ônibus mudou o caminho sem avisar ninguém,sinonimo,itinerario.md
+o motorista voltou antes de chegar no fim da linha,sinonimo,itinerario.md
+o ônibus passou direto e não parou para mim,sinonimo,pontos.md
+motorista deixou a passageira descer fora do ponto,sinonimo,pontos.md
+onde o passageiro vê a tabela de horários,sinonimo,informacao.md
+mudaram o horário da linha e ninguém foi avisado,sinonimo,informacao.md
+a linha demorou demais para sair do terminal,sinonimo,horario.md
+de quanto é a punição por atraso,sinonimo,horario.md
+faltou ônibus porque o veículo estragou,sinonimo,frota.md
+estudante tem direito a passe livre?,sinonimo,tarifa.md
+pagar uma passagem e trocar de linha,sinonimo,integracao.md
+o carro estava com cheiro ruim e sujo,sinonimo,limpeza.md
+o condutor estava correndo demais,sinonimo,conduta.md
+a empresa não fez as viagens programadas,sinonimo,viagens_nao_realizadas.md
+a rampa do ônibus não funciona,sinonimo,acessibilidade.md
+paralisação dos rodoviários,sinonimo,contingencia.md
+acidente bloqueou a avenida,sinonimo,contingencia.md
+prazo de defeza do auto de infrasão,digitacao,fiscalizacao.md
+itinerario alterado sem autorisação,digitacao,itinerario.md
+onibus nao parou no ponto,digitacao,pontos.md
+quadro de horarios no veiculo,digitacao,informacao.md
+gratuidadi para idozos,digitacao,tarifa.md
+limpesa dos onibus,digitacao,limpeza.md
+celular dirijindo,digitacao,conduta.md
+qual o resultado do jogo do palmeiras,fora,
+como fazer pão caseiro,fora,
+previsão de chuva para sábado,fora,
+preço da gasolina,fora,

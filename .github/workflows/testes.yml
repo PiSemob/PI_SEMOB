@@ -49,6 +49,12 @@ jobs:
       - name: Instalar dependências
         run: pip install -e ".[dev]"
 
+      - name: Cache do modelo de embedding
+        uses: actions/cache@v4
+        with:
+          path: back/modelos/embeddings
+          key: embedding-paraphrase-multilingual-MiniLM-L12-v2
+
       - name: Análise estática (ruff)
         run: ruff check . --output-format=github
         continue-on-error: true

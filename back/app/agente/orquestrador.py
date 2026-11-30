@@ -3,8 +3,19 @@ from dataclasses import dataclass, field
 
 from sqlalchemy.engine import Connection
 
-from app.agente import ajuda, intencao, interpretacao, rag, roteador, seguranca, tools
+from app.agente import (
+    ajuda,
+    intencao,
+    interpretacao,
+    llm,
+    normas,
+    rag,
+    roteador,
+    seguranca,
+    tools,
+)
 from app.agente.ferramentas.base import Limites, ler_limites
+from app.config import config
 from app.texto import normalizar
 
 log = logging.getLogger(__name__)
@@ -74,11 +85,13 @@ def _consultar(mensagem: str, historico: list[dict], limites: Limites, conexao: 
     else:
         decisao, origem, pedido = rota.decisao, rota.origem, None
     contexto = {"confianca": decisao.confianca, **({"aviso": rota.aviso} if rota.aviso else {})}
+    if rota.mensagem and not continuacao:
+        contexto["mensagem_interpretada"] = rota.mensagem
     if pedido is None:
         direta = _resposta_direta(rota, contexto)
         if direta:
             return direta
-        pedido = interpretacao.interpretar(decisao.opcao, mensagem, limites.primeiro, limites.ultimo)
+        pedido = interpretacao.interpretar(decisao.opcao, rota.mensagem or mensagem, limites.primeiro, limites.ultimo)
 
     if pedido.ferramenta == "viagens_atipicas" and not pedido.argumentos.get("linha"):
         return Resposta(
@@ -95,13 +108,27 @@ def _consultar(mensagem: str, historico: list[dict], limites: Limites, conexao: 
     texto = f"{resultado.texto} {pedido.observacao}".strip()
     if not pedido.periodo_explicito:
         texto += " Como a pergunta não citou período, usei os últimos 30 dias com dados."
-    dados = [resultado.tela]
+    dados, trechos, citacao = [resultado.tela], [], ""
     anomalia = resultado.ferramenta in ("dias_atipicos", "viagens_atipicas") and resultado.dados["quantidade"]
     if anomalia and rag.tem_documentos():
-        documentos = tools.executar("buscar_documentos", {"consulta": f"{mensagem} irregularidade"}, conexao, limites)
-        if documentos.dados["trechos"]:
-            texto += f" {documentos.texto}"
+        consulta = normas.consulta_da_anomalia(resultado)
+        documentos = tools.executar("buscar_documentos", {"consulta": consulta}, conexao, limites)
+        trechos = documentos.dados["trechos"]
+        if trechos:
+            citacao = documentos.texto
             dados.append(documentos.tela)
+    texto, redacao = _redigir(mensagem, texto, trechos)
+    texto = f"{texto} {citacao}".strip()
     return Resposta(texto, _decisao(decisao.opcao, origem, [pedido.ferramenta], argumentos=pedido.argumentos,
-                                    **contexto), dados)
+                                    redacao=redacao, **contexto), dados)
+
+
+def _redigir(mensagem: str, texto: str, trechos: list[dict]) -> tuple[str, str]:
+    if not (llm.disponivel() and config.llm_redacao):
+        return texto, "codigo"
+    try:
+        return llm.redigir(mensagem, texto, trechos), "llm"
+    except llm.LLMIndisponivel as erro:
+        log.warning("redação pela LLM descartada: %s", erro)
+        return texto, "codigo"
 

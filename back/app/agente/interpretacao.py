@@ -3,7 +3,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
-from app.texto import normalizar
+from app.texto import corrigir_digitacao, normalizar
 
 MESES = {
     "janeiro": 1, "fevereiro": 2, "marco": 3, "abril": 4, "maio": 5, "junho": 6, "julho": 7,
@@ -143,7 +143,7 @@ def _comparacao(texto: str, primeiro: date, ultimo: date) -> Pedido:
 
 
 def interpretar(opcao: str, mensagem: str, primeiro: date, ultimo: date) -> Pedido:
-    texto = normalizar(mensagem)
+    texto = corrigir_digitacao(normalizar(mensagem))
     linha = extrair_linha(texto)
 
     if opcao == "previsao":
@@ -181,7 +181,7 @@ def interpretar(opcao: str, mensagem: str, primeiro: date, ultimo: date) -> Pedi
 
 
 def seguimento(mensagem: str, anterior: str, opcao_anterior: str, primeiro: date, ultimo: date) -> Pedido | None:
-    texto = normalizar(mensagem)
+    texto = corrigir_digitacao(normalizar(mensagem))
     periodo = extrair_periodo(texto, primeiro, ultimo)
     linha = extrair_linha(texto)
     if periodo is None and linha is None:
