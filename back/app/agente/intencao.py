@@ -1,7 +1,7 @@
 import re
 from dataclasses import dataclass
 
-from app.texto import normalizar
+from app.texto import corrigir_digitacao, normalizar
 
 OPCOES = ("consulta", "comparacao", "isolation_forest", "dbscan", "previsao", "conversa", "fora_do_escopo")
 
@@ -39,7 +39,7 @@ def _tem(texto: str, padroes) -> bool:
 
 
 def decidir(mensagem: str) -> Decisao:
-    texto = normalizar(mensagem)
+    texto = corrigir_digitacao(normalizar(mensagem))
     if not texto:
         return Decisao("conversa", 0.5)
     if _tem(texto, FORA):
