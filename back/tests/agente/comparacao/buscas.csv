@@ -1,0 +1,34 @@
+consulta,categoria,documento_esperado
+multa por descumprimento de horário,exata,horario.md
+frota reserva mínima,exata,frota.md
+reajuste da tarifa básica,exata,tarifa.md
+integração tarifária com cartão,exata,integracao.md
+viagem não realizada descontada da remuneração,exata,viagens_nao_realizadas.md
+o que fazer quando a linha atrasa,sinonimo,horario.md
+ônibus saiu meia hora depois do previsto,sinonimo,horario.md
+empresa vive atrasando de novo no mesmo mês,sinonimo,horario.md
+ônibus quebrou e não tinha carro para substituir,sinonimo,frota.md
+os ônibus estão muito velhos,sinonimo,frota.md
+quanto vai aumentar o preço da passagem,sinonimo,tarifa.md
+idoso paga passagem?,sinonimo,tarifa.md
+posso pegar dois ônibus pagando só uma vez,sinonimo,integracao.md
+ônibus imundo por dentro,sinonimo,limpeza.md
+motorista mexendo no celular enquanto dirige,sinonimo,conduta.md
+motorista grosso com os passageiros,sinonimo,conduta.md
+a empresa deixou de rodar viagens e vai perder dinheiro?,sinonimo,viagens_nao_realizadas.md
+cadeirante não conseguiu embarcar,sinonimo,acessibilidade.md
+rua alagada e o ônibus não passa,sinonimo,contingencia.md
+greve dos motoristas,sinonimo,contingencia.md
+descumprimeto do horáiro,digitacao,horario.md
+onibus atrazado,digitacao,horario.md
+frota reseva,digitacao,frota.md
+reajusti da tarifa,digitacao,tarifa.md
+integrasao tarifaria,digitacao,integracao.md
+viajem nao realisada,digitacao,viagens_nao_realizadas.md
+motorsta no celuar,digitacao,conduta.md
+acessibilidadi rampa,digitacao,acessibilidade.md
+alagamentu na via,digitacao,contingencia.md
+qual a previsão do tempo amanhã,fora,
+receita de bolo de cenoura,fora,
+quem ganhou o jogo ontem,fora,
+cotação do dólar hoje,fora,
