@@ -1,7 +1,7 @@
 import logging
 from dataclasses import dataclass
 
-from app.agente import intencao, jev
+from app.agente import intencao, jev, llm
 
 log = logging.getLogger(__name__)
 
@@ -31,23 +31,46 @@ class Rota:
     origem: str
     esclarecer: bool = False
     aviso: str | None = None
+    mensagem: str | None = None
+
+
+def jev_seguro(escolha: intencao.Decisao, regras: intencao.Decisao) -> bool:
+    return escolha.confianca >= CONFIANCA_ALTA or escolha.opcao == regras.opcao
+
+
+def _duvida(escolha: intencao.Decisao) -> str:
+    return f"Jev com confiança baixa ({escolha.confianca:.2f}) em {escolha.opcao}."
 
 
 def combinar(escolha: intencao.Decisao, regras: intencao.Decisao) -> Rota:
-    if escolha.confianca >= CONFIANCA_ALTA or escolha.opcao == regras.opcao:
+    if jev_seguro(escolha, regras):
         return Rota(escolha, "jev")
     if escolha.confianca >= CONFIANCA_MEDIA and escolha.opcao in ESCLARECIMENTOS:
         return Rota(escolha, "jev", esclarecer=True)
-    return Rota(regras, "regras", aviso=f"Jev com confiança baixa ({escolha.confianca:.2f}) em {escolha.opcao}.")
+    return Rota(regras, "regras", aviso=_duvida(escolha))
 
 
 def decidir(mensagem: str) -> Rota:
     regras = intencao.decidir(mensagem)
-    if not jev.disponivel():
-        return Rota(regras, "regras")
-    try:
-        escolha = jev.decidir(mensagem)
-    except jev.JevIndisponivel as erro:
-        log.warning("Jev indisponível, decidindo por regras: %s", erro)
-        return Rota(regras, "regras", aviso=str(erro))
-    return combinar(escolha, regras)
+    escolha, aviso = None, None
+    if jev.disponivel():
+        try:
+            escolha = jev.decidir(mensagem)
+        except jev.JevIndisponivel as erro:
+            log.warning("Jev indisponível: %s", erro)
+            aviso = str(erro)
+        else:
+            if jev_seguro(escolha, regras):
+                return Rota(escolha, "jev")
+            aviso = _duvida(escolha)
+    if llm.disponivel():
+        try:
+            leitura = llm.interpretar(mensagem)
+            return Rota(leitura.decisao, "llm", aviso=aviso, mensagem=leitura.mensagem)
+        except llm.LLMIndisponivel as erro:
+            log.warning("LLM indisponível para interpretar, seguindo sem ela: %s", erro)
+            if escolha is None:
+                aviso = str(erro)
+    if escolha is not None:
+        return combinar(escolha, regras)
+    return Rota(regras, "regras", aviso=aviso)

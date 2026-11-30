@@ -23,9 +23,16 @@ class Configuracoes(BaseSettings):
     mongo_url: str = "mongodb://localhost:27017"
     mongo_db: str = "semob"
     jev_api_key: str = ""
-    jev_url: str = "https://api.typesafe.ai/v1/systemone"
-    jev_modelo: str = "jev-latest"
+    jev_url: str = "https://openrouter.ai/api/v1/systemone"
+    jev_modelo: str = "~typesafe/jev-latest"
     jev_timeout: float = 5.0
+
+    llm_api_key: str = ""
+    llm_redacao: bool = False
+    llm_url: str = "https://api.groq.com/openai/v1/chat/completions"
+    llm_modelo: str = "openai/gpt-oss-120b"
+    llm_esforco: str = "low"
+    llm_timeout: float = 20.0
 
     front_url: str = "http://localhost:5555"
     sessao_horas: int = 12
